@@ -156,10 +156,81 @@ footer .wrap{padding-top:22px;padding-bottom:100px}
 .pacts svg{width:16px;height:16px}
 .rev{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
 .rev a{color:var(--acc)}
+/* color y barra lateral */
+:root{--gold:#e3b15c;--night:#17143a;--bg:light-dark(#f6f1e8,#0f0e1a);--card:light-dark(#fffdf9,#191730);--line:light-dark(#e7dfd0,#2c2946)}
+html{scroll-padding-top:130px}
+.drawer{position:fixed;inset:0 auto 0 0;z-index:50;width:min(84vw,286px);background:linear-gradient(180deg,#1b1744,#100e27);color:#f4efe4;display:flex;flex-direction:column;padding:20px 14px 24px;overflow:auto;overscroll-behavior:contain;transform:translateX(-102%);visibility:hidden;transition:transform .25s,visibility .25s}
+.open .drawer{transform:none;visibility:visible;box-shadow:20px 0 60px -20px rgb(0 0 0/.6)}
+.dbg{position:fixed;inset:0;z-index:45;background:rgb(10 8 25/.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none}
+.open .dbg{display:block}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:0 8px 22px}
+.brand{font-family:var(--serif);font-size:32px;line-height:1}.brand em{color:var(--gold)}
+.dx{width:36px;height:36px;border-radius:50%;border:1px solid rgb(255 255 255/.25);background:transparent;color:inherit;font-size:20px;cursor:pointer;padding:0}
+.dlabel{color:#a9a3d0;padding:0 8px 10px}
+.nav{display:grid;gap:3px}
+.nitem{display:flex;align-items:center;gap:12px;min-height:46px;padding:5px 10px;border:0;border-radius:14px;background:transparent;color:inherit;cursor:pointer;text-align:left;font-size:14px;font-weight:500}
+.nitem:hover{background:rgb(255 255 255/.07)}
+.nitem i{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--c);color:#fff}
+.nitem i svg{width:19px;height:19px}
+.nitem span{flex:1}.nitem em{font-style:normal;font-size:12px;color:#a9a3d0}
+.nitem[aria-pressed=true]{background:#f6f1e8;color:#17143a;font-weight:700}
+.nitem[aria-pressed=true] em{color:#6e695f}
+@media (min-width:920px){
+  .page{margin-left:270px}
+  .drawer{width:270px;transform:none;visibility:visible}
+  .dx,.catbtn,.dbg{display:none!important}
+}
+
+.hero{position:relative;overflow:hidden;isolation:isolate;color:#fff;background:linear-gradient(180deg,#17143a 0%,#3a2463 45%,#8a2f55 76%,#d9835a 100%)}
+.hero .wrap{position:relative;z-index:2;padding-bottom:clamp(96px,16vw,150px)}
+.hero .over{color:var(--gold)}.hero h1 em{color:var(--gold)}
+.hero p,.meta{color:#e9e3f5}
+.stats{border:0;gap:8px;margin-top:22px}
+.stat{color:#fff;background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.2);border-radius:16px;padding:12px 14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.stat+.stat{border-left:1px solid rgb(255 255 255/.2);padding-left:14px}
+.stat b{color:var(--gold)}.stat span{color:#efeaf8}
+.sky{position:absolute;inset:auto 0 0 0;z-index:1;width:100%;height:clamp(100px,18vw,170px)}
+
+.bar{margin-top:0}
+.bar .wrap{padding-top:12px}
+.catbtn{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:38vw;padding:8px 15px;border:0;border-radius:999px;background:var(--night);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.catbtn svg{width:17px;height:17px;flex:none;color:var(--gold)}
+.catbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbtn{padding:8px 13px}
+#days .pill[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.wxbox{margin-top:18px;border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:linear-gradient(120deg,light-dark(#fff3dc,#2b2236),light-dark(#f9e3e3,#231b3c))}
+
+.count{border-bottom:0}
+.list{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
+.card{display:flex;flex-direction:column;gap:0;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden;box-shadow:0 10px 28px -20px rgb(30 20 60/.45);transition:transform .2s,box-shadow .2s}
+@media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 22px 36px -22px rgb(30 20 60/.55)}.card:hover h3{color:inherit}}
+.card.hit{box-shadow:0 0 0 3px var(--acc)}
+.cov{position:relative;height:104px;display:flex;align-items:flex-end;padding:14px 16px;color:#fff;background:linear-gradient(130deg,var(--c),color-mix(in srgb,var(--c) 50%,#140f2e));overflow:hidden}
+.cov .ic{position:absolute;right:-8px;bottom:-22px;width:126px;height:126px;opacity:.25}
+.cov .date{justify-items:start;display:flex;align-items:baseline;gap:8px}
+.cov .date b{font-size:52px;line-height:.9}
+.cov .date span{color:#fff;font-size:12px}
+.cov .tag{font-family:var(--serif);font-size:30px;line-height:1}
+.body{padding:16px 18px 18px;flex:1}
+.kind{color:color-mix(in srgb,var(--c,var(--acc)) 80%,var(--ink))}
+:root .card .kind,:root .pb .kind{color:light-dark(var(--c),color-mix(in srgb,var(--c) 40%,#fff))}
+.card h3{font-size:24px}
+.card>.fav{position:absolute;top:12px;right:12px;border:0;background:rgb(255 255 255/.92);color:#1d1b17}
+.card>.fav[aria-pressed=true]{color:#a3243b}
+.meta2{margin-top:auto;padding-top:8px}
+.price{padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--acc) 11%,transparent)}
+.price.pay{background:color-mix(in srgb,var(--mut) 13%,transparent)}
+
+.ptop{position:relative;overflow:hidden;height:130px;align-items:flex-start;padding:14px 16px;background:linear-gradient(130deg,var(--c),color-mix(in srgb,var(--c) 50%,#140f2e))}
+.ptop .ic{position:absolute;right:56px;bottom:-34px;width:160px;height:160px;color:#fff;opacity:.22}
+.ptop .x,.ptop .fav{position:relative;border:0;background:rgb(255 255 255/.92);color:#1d1b17}#cats{gap:2px}
+.nitem{min-height:44px;flex:none}
+@media (min-width:920px){.seg{left:calc(50% + 135px)}}
 </style>
 </head>
 <body>
 
+<div class="page">
 <header class="hero">
   <div class="wrap">
     <div class="over" id="today"></div>
@@ -168,16 +239,38 @@ footer .wrap{padding-top:22px;padding-bottom:100px}
     <div class="meta" id="meta">Cargando planes…</div>
     <div class="stats" id="stats"></div>
   </div>
+  <svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="#3f3a86" opacity=".55" d="M0 120 L120 92 L230 108 L340 74 L450 96 L560 66 L690 92 L800 70 L920 98 L1040 78 L1200 100 V200 H0Z"/>
+    <path fill="#2c275f" opacity=".7" d="M0 150 L160 128 L300 140 L470 118 L640 136 L820 120 L1000 138 L1200 124 V200 H0Z"/>
+    <g fill="#110f2e">
+      <path d="M120 200 L152 70 L178 70 L158 200Z"/><path d="M226 200 L204 70 L230 70 L262 200Z"/>
+      <rect x="330" y="128" width="92" height="72"/><rect x="352" y="104" width="48" height="26"/><path d="M346 106 Q376 60 406 106Z"/><rect x="372" y="44" width="8" height="20"/><circle cx="376" cy="40" r="7"/>
+      <rect x="470" y="70" width="40" height="130"/><rect x="480" y="52" width="20" height="20"/><rect x="487" y="34" width="6" height="20"/>
+      <path d="M560 200 V140 H800 V200 H768 V170 Q768 154 752 154 Q736 154 736 170 V200 H714 V164 Q714 144 694 144 L692 136 L680 118 L668 136 L666 144 Q646 144 646 164 V200 H624 V170 Q624 154 608 154 Q592 154 592 170 V200Z"/><rect x="552" y="134" width="256" height="9"/>
+      <path d="M880 200 V156 Q880 138 898 138 H920 Q925 104 948 100 Q971 104 976 138 H998 Q1016 138 1016 156 V200Z"/>
+      <circle cx="40" cy="186" r="24"/><circle cx="76" cy="190" r="18"/><circle cx="290" cy="186" r="20"/><circle cx="530" cy="190" r="16"/><circle cx="840" cy="184" r="22"/><circle cx="1060" cy="180" r="26"/><circle cx="1100" cy="188" r="22"/><circle cx="1150" cy="182" r="26"/><circle cx="1190" cy="190" r="20"/>
+    </g>
+    <g fill="#f2c46d"><rect x="360" y="140" width="6" height="8"/><rect x="376" y="140" width="6" height="8"/><rect x="392" y="140" width="6" height="8"/><rect x="408" y="140" width="6" height="8"/><rect x="360" y="160" width="6" height="8"/><rect x="392" y="160" width="6" height="8"/><rect x="480" y="90" width="5" height="7"/><rect x="494" y="104" width="5" height="7"/><rect x="480" y="126" width="5" height="7"/><rect x="494" y="148" width="5" height="7"/><rect x="160" y="110" width="5" height="7"/><rect x="214" y="130" width="5" height="7"/><rect x="166" y="150" width="5" height="7"/><rect x="220" y="96" width="5" height="7"/></g>
+    <path d="M560 128 Q680 150 808 128" stroke="#f2c46d" stroke-width="2" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <path d="M300 160 Q420 182 540 160" stroke="#f08aa0" stroke-width="2" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>
+  </svg>
 </header>
+
+<aside class="drawer" id="drawer" aria-label="Categorías">
+  <div class="dhead"><span class="brand">Madrid <em>gratis</em></span><button class="dx" id="dclose" aria-label="Cerrar categorías">×</button></div>
+  <div class="over dlabel">¿Qué te apetece?</div>
+  <div class="nav" id="cats" role="group" aria-label="Tipo de plan"></div>
+</aside>
+<div class="dbg" id="dbg"></div>
 
 <nav class="bar" aria-label="Filtros">
   <div class="wrap">
-    <div class="row" id="cats" role="group" aria-label="Tipo de plan"></div>
-    <div class="row" id="days" role="group" aria-label="Cuándo"></div>
     <div class="search">
-      <input id="q" type="search" placeholder="Busca: jazz, belén, Retiro…" aria-label="Buscar">
+      <button class="catbtn" id="catbtn" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h11M4 18h16"/></svg><span id="catname">Todo</span></button>
+      <input id="q" type="search" placeholder="Busca: jazz, belén…" aria-label="Buscar">
       <button class="tbtn" id="morebtn" aria-expanded="false" aria-controls="more">Filtros<span class="n" id="nf" hidden></span></button>
     </div>
+    <div class="row" id="days" role="group" aria-label="Cuándo"></div>
   </div>
 </nav>
 
@@ -235,6 +328,7 @@ footer .wrap{padding-top:22px;padding-bottom:100px}
     Fuentes: <span id="autosrc"></span>programa de Navidad del Ayuntamiento (diario.madrid.es), esmadrid.com, comunidad.madrid, Patrimonio Nacional, los ayuntamientos de cada municipio, las webs de cada museo y, para bares y salas, guías y grupos de Meetup, consultadas en diciembre de 2026. Los horarios de festivos (24, 25 y 31 de diciembre, 1 y 6 de enero) cambian a menudo: confírmalos antes de ir. Los conciertos gratuitos suelen ser con aforo limitado.
   </div>
 </footer>
+</div>
 
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/leaflet.markercluster.js"></script>
@@ -339,7 +433,7 @@ function badge(it){
   if(st.k==="done")return`<span class="live off">Hoy ya ha terminado</span>`;
   return"";
 }
-const COL={evento:"#e0123b",navidad:"#0f8a52",parque:"#1f9d55",museo:"#6a3cff",mirador:"#ff7a1a",mercado:"#d4890a",atraccion:"#e8358f",ruta:"#0e8a83",pueblo:"#b3541e",bar:"#c2185b",expo:"#3949ab",escena:"#8e24aa"};
+const COL={evento:"#a3243b",navidad:"#1f6b4f",parque:"#3f7d3a",museo:"#4b3f8f",mirador:"#c0602b",mercado:"#a8761c",atraccion:"#a8326e",ruta:"#14716f",pueblo:"#8a4a2b",bar:"#7d2352",expo:"#2c4a8c",escena:"#6d2f7f"};
 const ICO={
  musica:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
  navidad:'<path d="M12 2 5 12h4l-4 6h14l-4-6h4L12 2Z"/><path d="M12 18v4"/>',
@@ -356,6 +450,7 @@ const ICO={
  atraccion:'<circle cx="12" cy="10" r="7"/><path d="M12 3v14M5 10h14M7 5l10 10M17 5 7 15M8 21l4-4 4 4"/>'
 };
 const svgI=(p,c="")=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ALL='<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>';
 const PIN='<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>';
 const NAV='<path d="m3 11 18-8-8 18-2-8-8-2Z"/>';
 const STAR='<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3Z"/>';
@@ -366,9 +461,8 @@ function card(it){
   const ic=it.k==="evento"?(it.g.includes("musica")?ICO.musica:xmas?ICO.navidad:ICO.evento):ICO[it.k];
   const nd=it.k==="evento"?nextDate(it):null;
   const dt=nd?(()=>{const t=new Date(nd+"T12:00");return`<div class="date"><b>${t.getDate()}</b><span>${MES[t.getMonth()]}</span></div>`})():`<span class="tag">${esc(KIND[it.k])}</span>`;
-  const side=nd?dt:svgI(ic);
-  return `<article class="card${hit?" hit":""}" data-open="${esc(it.id)}" tabindex="0" aria-label="${esc(it.t)}: ver ficha">
-  <div class="side">${side}</div>
+  return `<article class="card${hit?" hit":""}" style="--c:${col}" data-open="${esc(it.id)}" tabindex="0" aria-label="${esc(it.t)}: ver ficha">
+  <div class="cov">${svgI(ic,"ic")}${nd?dt:`<span class="tag">${esc(KIND[it.k])}</span>`}</div>
   <div class="body">
   <div class="kind">${esc(KIND[it.k])}${xmas?" · Navidad":""} · ${esc(it.mun&&it.mun!=="Madrid"?it.mun:it.z)}</div>
   <h3>${esc(it.t)}</h3>
@@ -388,7 +482,9 @@ const DAYS=[["any","Cualquier día"],["ahora","Abierto ahora"],["hoy","Hoy"],["m
 let limit=30,lastKey="";
 function render(){
   const hoy=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});$("today").textContent=hoy;
-  $("cats").innerHTML=CATS.map(([v,l])=>pill(v,l.replace("★ ","")+(v==="fav"&&S.fav.length?" ("+S.fav.length+")":""),S.cat===v,"data-cat",CATI[v])).join("");
+  const cur=S.cat;
+  $("cats").innerHTML=CATS.map(([v,l])=>{S.cat=v;const n=filtered().length;return`<button class="nitem" data-cat="${v}" aria-pressed="${cur===v}" style="--c:${COL[v]||"#d9a441"}"><i>${svgI(CATI[v]||ALL)}</i><span>${esc(l.replace("★ ",""))}</span><em>${n}</em></button>`}).join("");
+  S.cat=cur;$("catname").textContent=CATS.find(c=>c[0]===cur)[1].replace("★ ","");
   $("days").innerHTML=DAYS.map(([v,l])=>pill(v,l,!S.date&&S.day===v,"data-day")).join("")+(S.date?pill("date",fmt(S.date),true,"data-day"):"");
   $("tagbox").innerHTML=TAGS.map(([v,l])=>pill(v,l,S.tags.includes(v),"data-tag")).join("");
   $("onlyfree").checked=S.free;$("student").checked=S.student;$("zona").value=S.zona;$("fecha").value=S.date;
@@ -464,6 +560,11 @@ document.addEventListener("click",e=>{
   else if(b.dataset.fav){const id=b.dataset.fav;S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];render()}
   else if(b.dataset.reset||b.id==="reset"){Object.assign(S,{cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,hits:[]});$("q").value="";$("askout").textContent="";render()}
 });
+const drawer=o=>{document.body.classList.toggle("open",o);$("catbtn").setAttribute("aria-expanded",o)};
+$("catbtn").addEventListener("click",()=>{drawer(true);$("dclose").focus()});
+$("dclose").addEventListener("click",()=>drawer(false));$("dbg").addEventListener("click",()=>drawer(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
+$("cats").addEventListener("click",e=>{if(e.target.closest("button")){drawer(false);setTimeout(()=>$("title").scrollIntoView({block:"start"}),0)}});
 $("morebtn").addEventListener("click",()=>{const m=$("more"),o=m.hidden;m.hidden=!o;$("morebtn").setAttribute("aria-expanded",o)});
 $("q").addEventListener("input",e=>{S.q=e.target.value;render()});
 $("onlyfree").addEventListener("change",e=>{S.free=e.target.checked;render()});
@@ -543,7 +644,8 @@ function openDetail(id,keep){
   const dt=nd?(()=>{const t=new Date(nd+"T12:00");return`<div class="date"><b>${t.getDate()}</b><span>${MES[t.getMonth()]}</span></div>`})():`<span class="tag">${esc(KIND[it.k])}</span>`;
   const src=/^https:\/\//.test(it.src||"")?it.src:"";
   const P=$("panel");P.style.setProperty("--c",col);
-  P.innerHTML=`<div class="ptop"><button class="x" data-close="1" aria-label="Cerrar">×</button>
+  P.style.setProperty("--c",col);
+  P.innerHTML=`<div class="ptop">${svgI(ic,"ic")}<button class="x" data-close="1" aria-label="Cerrar">×</button>
    <button class="fav" data-fav="${esc(it.id)}" aria-pressed="${fav}" aria-label="${fav?"Quitar de guardados":"Guardar"}"><svg viewBox="0 0 24 24" fill="${fav?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${STAR}</svg></button></div>
   <div class="pb">
    <div><div class="kind">${esc(KIND[it.k])}${xmas?" · Navidad":""} · ${esc(it.mun&&it.mun!=="Madrid"?it.mun+" · "+it.z:it.z)}</div><h2 id="shtitle">${esc(it.t)}</h2></div>
