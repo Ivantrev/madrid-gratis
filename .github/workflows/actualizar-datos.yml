@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Descargar agendas y regenerar data.json
         env:
           TM_API_KEY: ${{ secrets.TM_API_KEY }}

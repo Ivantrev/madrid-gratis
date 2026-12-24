@@ -11,6 +11,7 @@ import { readFile, writeFile } from "node:fs/promises";
 const DAYS_AHEAD = 30;          // eventos de los próximos 30 días
 const MAX_AUTO = 1500;          // tope de eventos automáticos para que la web siga siendo ligera
 const MADRID_URLS = [           // si el Ayuntamiento cambia la dirección, añade la nueva aquí arriba
+  "https://datos.madrid.es/dataset/206974-0-agenda-eventos-culturales-100/resource/206974-0-agenda-eventos-culturales-100-json/download/206974-0-agenda-eventos-culturales-100.json",
   "https://datos.madrid.es/egob/catalogo/206974-0-agenda-eventos-culturales-100.json",
 ];
 const ZONAS = ["Centro", "Retiro", "Salamanca", "Chamberí", "Moncloa", "Arganzuela", "Latina", "Chamartín"];
@@ -163,6 +164,7 @@ try {
   else { for (const u of MADRID_URLS) { try { raw = await getJson(u); break; } catch (e) { report.push(`Madrid: ${u} -> ${e.message}`); } } }
   if (!raw) throw new Error("ninguna dirección respondió");
   madrid = mapMadrid(raw, today);
+  if (!madrid.length) report.push("Madrid: formato recibido -> claves " + Object.keys(raw).slice(0, 8).join(",") + " | muestra " + JSON.stringify(raw["@graph"]?.[0] ?? (Array.isArray(raw) ? raw[0] : raw)).slice(0, 900));
   if (!madrid.length) throw new Error("el archivo no trae eventos con el formato esperado");
   report.push(`Madrid: ${madrid.length} eventos`);
 } catch (e) {
