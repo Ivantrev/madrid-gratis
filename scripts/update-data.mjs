@@ -79,12 +79,12 @@ function mapMadrid(json, today) {
     const id = String(ev.id || ev.uid || "").replace(/\W/g, "");
     const title = clean(ev.title, 160);
     const lat = +ev?.location?.latitude, lon = +ev?.location?.longitude;
-    if (!id || !title || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < 39.8 || lat > 41.2 || lon < -4.6 || lon > -3) continue;
+    if (!id || !title || /^\W*(anulad|cancelad|suspendid)/i.test(title) || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < 39.8 || lat > 41.2 || lon < -4.6 || lon > -3) continue;
     const free = Number(ev.free) === 1;
     const s = String(ev.dtstart || "").slice(0, 10), e = String(ev.dtend || ev.dtstart || "").slice(0, 10);
     const long = Number(ev["event-type"] === "larga duración") || (!ev?.recurrence?.days && s && e && (new Date(e) - new Date(s)) / 864e5 > 14);
     const type = decodeURIComponent(String(ev["@type"] || "")).split("/").pop() || "";
-    const time = hhmm(ev.time);
+    const time = hhmm(ev.time) === "00:00" ? "" : hhmm(ev.time);
     const place = clean(ev["event-location"], 120);
     const street = clean(ev?.address?.area?.["street-address"], 120);
     const price = clean(ev.price, 160);
