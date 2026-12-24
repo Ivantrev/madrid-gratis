@@ -75,6 +75,7 @@ function expandDays(ev, from, to) {
 function mapMadrid(json, today) {
   const to = addDays(today, DAYS_AHEAD), list = json?.["@graph"] || [];
   const out = [];
+  const seasonEnd = (+today.slice(0, 4) + (today.slice(5, 7) === "01" ? 0 : 1)) + "-01-07"; // lo que acaba más tarde no es "de Navidad"
   for (const ev of list) {
     const id = String(ev.id || ev.uid || "").replace(/\W/g, "");
     const title = clean(ev.title, 160);
@@ -90,7 +91,7 @@ function mapMadrid(json, today) {
     const price = clean(ev.price, 160);
     const desc = clean(ev.description, 380);
     const base = {
-      id: "am" + id, c: /navid|belén|belen|reyes magos|villancic|nochevieja|campanadas/i.test(title + " " + desc) ? ["navidad"] : [],
+      id: "am" + id, c: e <= seasonEnd && /navid|belén|belen|reyes magos|villancic|nochevieja|campanadas/i.test(title + " " + desc) ? ["navidad"] : [],
       t: title, w: [place, street].filter(Boolean).join(", ") || "Madrid", z: zonaFor(ev), mun: "Madrid",
       pr: free ? "gratis" : "pago", g: tagsFor(type, String(ev.audience || ""), title, place),
       n: [desc, !free && price ? "Precio: " + price + "." : "", free && price ? price : ""].filter(Boolean).join(" ").slice(0, 600),

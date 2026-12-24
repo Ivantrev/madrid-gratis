@@ -225,7 +225,7 @@ html{scroll-padding-top:130px}
 .ptop .ic{position:absolute;right:56px;bottom:-34px;width:160px;height:160px;color:#fff;opacity:.22}
 .ptop .x,.ptop .fav{position:relative;border:0;background:rgb(255 255 255/.92);color:#1d1b17}#cats{gap:2px}
 .nitem{min-height:44px;flex:none}
-@media (min-width:920px){.seg{left:calc(50% + 135px)}}
+@media (min-width:920px){.seg{left:calc(50% + 135px)}}.near{font-weight:600}
 </style>
 </head>
 <body>
@@ -399,6 +399,28 @@ function whenText(it){
 }
 function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 
+let pos=null,near=false,me=null,aviso="";
+const km=it=>{if(!pos||!it.ll)return Infinity;const r=Math.PI/180,a=Math.sin((it.ll[0]-pos[0])*r/2)**2+Math.cos(pos[0]*r)*Math.cos(it.ll[0]*r)*Math.sin((it.ll[1]-pos[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(a))};
+const distText=it=>{const d=km(it);if(!near||!isFinite(d))return"";return d<1?"a "+Math.max(50,Math.round(d*20)*50)+" m":"a "+d.toFixed(d<10?1:0).replace(".",",")+" km"};
+const hayNavidad=()=>{const t=iso(today()),md=t.slice(5);if(!(md>="11-20"||md<="01-06"))return false;return DATA.some(it=>it.c.includes("navidad")&&(it.k==="evento"?it.d.some(x=>x>=t):!(it.to&&it.to<t)))};
+const cats=()=>CATS.filter(c=>c[0]!=="navidad"||hayNavidad());
+function toggleNear(){
+  aviso="";
+  if(near){near=false;render();return}
+  if(!navigator.geolocation){aviso="Este navegador no permite saber dónde estás.";render();return}
+  aviso="Buscando tu ubicación…";render();
+  navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];near=true;aviso="";render();if(lmap&&S.view==="mapa")lmap.setView(pos,15)},
+    e=>{aviso=e.code===1?"No tengo permiso para usar tu ubicación. Puedes activarlo en los ajustes del navegador.":"No he podido saber dónde estás. Inténtalo de nuevo.";render()},
+    {timeout:10000,maximumAge:300000});
+}
+async function share(id,btn){
+  const it=DATA.find(d=>d.id===id);if(!it)return;
+  const url=location.origin+location.pathname+"#plan="+encodeURIComponent(id),text=[it.t,whenText(it),it.w].filter(Boolean).join(" · ");
+  try{
+    if(navigator.share){await navigator.share({title:it.t,text,url});return}
+    await navigator.clipboard.writeText(text+"\n"+url);btn.textContent="Enlace copiado";
+  }catch(e){if(e.name!=="AbortError")btn.textContent="No se ha podido compartir"}
+}
 function filtered(){
   const ds=dayRange(),t=iso(today()),q=norm(S.q.trim());
   return DATA.filter(it=>{
@@ -468,7 +490,7 @@ function card(it){
   <h3>${esc(it.t)}</h3>
   <div class="when">${esc(whenText(it))}</div>
   <div class="hrs">${esc(it.h)}</div>
-  <div class="where">${esc(it.w)}</div>
+  <div class="where">${distText(it)?`<b>${distText(it)}</b> · `:""}${esc(it.w)}</div>
   ${it.n?`<div class="note">${esc(it.n)}</div>`:""}
   <div class="meta2">${badge(it)}<span class="price ${p[1]}">${esc(p[0])}</span></div>
   </div>
@@ -483,15 +505,17 @@ let limit=30,lastKey="";
 function render(){
   const hoy=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});$("today").textContent=hoy;
   const cur=S.cat;
-  $("cats").innerHTML=CATS.map(([v,l])=>{S.cat=v;const n=filtered().length;return`<button class="nitem" data-cat="${v}" aria-pressed="${cur===v}" style="--c:${COL[v]||"#d9a441"}"><i>${svgI(CATI[v]||ALL)}</i><span>${esc(l.replace("★ ",""))}</span><em>${n}</em></button>`}).join("");
+  $("cats").innerHTML=(DATA.length?cats():CATS).map(([v,l])=>{S.cat=v;const n=filtered().length;return`<button class="nitem" data-cat="${v}" aria-pressed="${cur===v}" style="--c:${COL[v]||"#d9a441"}"><i>${svgI(CATI[v]||ALL)}</i><span>${esc(l.replace("★ ",""))}</span><em>${n}</em></button>`}).join("");
   S.cat=cur;$("catname").textContent=CATS.find(c=>c[0]===cur)[1].replace("★ ","");
-  $("days").innerHTML=DAYS.map(([v,l])=>pill(v,l,!S.date&&S.day===v,"data-day")).join("")+(S.date?pill("date",fmt(S.date),true,"data-day"):"");
+  $("days").innerHTML=`<button class="pill near" data-near="1" aria-pressed="${near}">◎ Cerca de mí</button>`+DAYS.map(([v,l])=>pill(v,l,!S.date&&S.day===v,"data-day")).join("")+(S.date?pill("date",fmt(S.date),true,"data-day"):"");
   $("tagbox").innerHTML=TAGS.map(([v,l])=>pill(v,l,S.tags.includes(v),"data-tag")).join("");
   $("onlyfree").checked=S.free;$("student").checked=S.student;$("zona").value=S.zona;$("fecha").value=S.date;
   const nf=S.tags.length+(S.zona?1:0)+(S.free?0:1)+(S.date?1:0)+(S.student?1:0);
   $("nf").hidden=!nf;$("nf").textContent=nf;
+  if(DATA.length&&S.cat==="navidad"&&!hayNavidad())S.cat="todo";
   const r=filtered();
-  const cl=CATS.find(c=>c[0]===S.cat)[1];
+  if(near)r.sort((a,b)=>km(a)-km(b));
+  const cl=cats().find(c=>c[0]===S.cat)[1];
   $("title").textContent=(S.cat==="todo"?"Todos los planes":cl.replace("★ ",""))+" · "+r.length;
   const ds=dayRange();
   if(S.day==="ahora"&&!S.date){const unk=DATA.filter(it=>nowState(it).k==="unknown"&&(it.k!=="evento"||it.d.includes(iso(today())))).length;$("sub").textContent="Ahora, "+hm()+(unk?" · "+unk+" sitios sin horario confirmado no salen":"")}else
@@ -500,7 +524,8 @@ function render(){
   $("v-lista").setAttribute("aria-pressed",!isMap);$("v-mapa").setAttribute("aria-pressed",isMap);
   $("list").hidden=isMap;$("mapview").hidden=!isMap;
   if(isMap)drawMap(r);
-  const key=JSON.stringify([S.cat,S.day,S.date,S.q,S.tags,S.zona,S.free,S.hits]);
+  if(aviso)$("sub").textContent=aviso;else if(near)$("sub").textContent="Del más cercano al más lejano (en línea recta)";
+  const key=JSON.stringify([near,S.cat,S.day,S.date,S.q,S.tags,S.zona,S.free,S.hits]);
   if(key!==lastKey){lastKey=key;limit=30}
   $("list").innerHTML=isMap?"":r.length?r.slice(0,limit).map(card).join("")+(r.length>limit?`<button class="moreb" id="vermas">Ver más (${r.length-limit} restantes)</button>`:""):`<div class="empty">No hay planes con estos filtros. Prueba a quitar alguna característica o a cambiar de día.<br><button class="linkbtn" data-reset="1">Quitar filtros</button></div>`;
   save();
@@ -536,6 +561,8 @@ function drawMap(r){
   const groups={};
   r.forEach(it=>{if(!it.ll)return;const key=it.ll.join();(groups[key]=groups[key]||{ll:it.ll,items:[]}).items.push(it)});
   layer.clearLayers();
+  if(me){me.remove();me=null}
+  if(near&&pos)me=L.circleMarker(pos,{radius:8,color:"#fff",weight:3,fillColor:"#1a6dff",fillOpacity:1}).addTo(lmap).bindTooltip("Estás aquí");
   layer.addLayers(Object.entries(groups).map(([key,gr])=>{
     const m=L.marker(gr.ll,{n:gr.items.length,icon:pin(gr.items,sel===key),title:gr.items.map(i=>i.t).join(", ")});
     m.on("click",()=>{sel=key;drawMap(lastR);$("mappanel").scrollIntoView({block:"nearest",behavior:"smooth"})});
@@ -552,7 +579,9 @@ $("v-mapa").addEventListener("click",()=>{S.view="mapa";render()});
 $("zona").innerHTML='<option value="">Toda la Comunidad</option><option value="@cap">Solo Madrid capital</option><option value="@com">Solo fuera de la capital</option><optgroup label="Madrid capital">'+ZONAS.map(z=>`<option>${esc(z)}</option>`).join("")+'</optgroup><optgroup label="Comunidad de Madrid">'+ZCOM.map(z=>`<option>${esc(z)}</option>`).join("")+'</optgroup>';
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.id==="vermas"){limit+=30;render()}
+  if(b.dataset.near){toggleNear()}
+  else if(b.dataset.share){share(b.dataset.share,b)}
+  else if(b.id==="vermas"){limit+=30;render()}
   else if(b.dataset.stat){const k=b.dataset.stat;S.date="";S.hits=[];if(k==="ahora"){S.day="ahora";S.cat="todo"}else if(k==="semana"){S.day="semana";S.cat="evento"}else{S.day="any";S.cat="todo";S.free=true}render();$("title").scrollIntoView({block:"start"})}
   else if(b.dataset.cat){S.cat=b.dataset.cat;render()}
   else if(b.dataset.day){if(b.dataset.day!=="date"){S.day=b.dataset.day;S.date=""}render()}
@@ -578,6 +607,8 @@ fetch("data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status
   $("meta").textContent="Datos revisados el "+f(j.updated)+(j.until?" · eventos hasta el "+f(j.until).replace(/ de \d{4}$/,""):"");
   if(j.sources&&j.sources.length)$("autosrc").textContent=j.sources.join(", ")+" (se actualizan cada noche); ";
   render();
+  const h=location.hash.match(/^#plan=(.+)$/);
+  if(h){const id=decodeURIComponent(h[1]);if(DATA.some(d=>d.id===id))openDetail(id);else{aviso="El plan que te han enviado ya no está disponible.";render();$("title").scrollIntoView({block:"start"})}history.replaceState(null,"",location.pathname)}
 }).catch(()=>{$("meta").textContent="";$("list").innerHTML='<div class="empty">No he podido cargar los planes. Recarga la página en un momento.</div>'});
 setInterval(()=>{if(DATA.length&&S.view==="lista")render()},5*60*1000);
 
@@ -652,12 +683,12 @@ function openDetail(id,keep){
    <div class="meta2">${badge(it)}<span class="price ${p[1]}">${esc(p[0])}</span></div>
    <div class="sec"><h3>Cuándo</h3><p><b>${esc(whenText(it))}</b></p>${fut.length>1?`<div class="days">${fut.slice(0,14).map(x=>`<span>${esc(fmt(x))}</span>`).join("")}${fut.length>14?`<span>y ${fut.length-14} más</span>`:""}</div>`:""}</div>
    <div class="sec"><h3>Horario</h3><p>${esc(it.h)}</p></div>
-   <div class="sec"><h3>Dónde</h3><p>${esc(it.w)}${it.mun&&it.mun!=="Madrid"&&!it.w.includes(it.mun)?", "+esc(it.mun):""}</p></div>
+   <div class="sec"><h3>Dónde${distText(it)?" · "+distText(it):""}</h3><p>${esc(it.w)}${it.mun&&it.mun!=="Madrid"&&!it.w.includes(it.mun)?", "+esc(it.mun):""}</p></div>
    ${it.tr?`<div class="sec"><h3>Cómo llegar en transporte público</h3><p>${esc(it.tr)}</p></div>`:""}
    ${it.n?`<div class="sec"><h3>Lo que conviene saber</h3><p>${esc(it.n)}</p></div>`:""}
    ${miniMap(it)}
    <div class="chips">${it.g.map(g=>`<span>${esc(TAGN[g])}</span>`).join("")}</div>
-   <div class="pacts"><a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">Fuente oficial o noticia</a>`:""}</div>
+   <div class="pacts"><a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a><button data-share="${esc(it.id)}">Compartir</button>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">Fuente oficial o noticia</a>`:""}</div>
    <div class="rev"><span>Datos comprobados el ${esc(longDate(it.rev||META.updated))}${it.auto?" · se actualiza cada noche":""}</span>${reportLink(it)?`<a href="${esc(reportLink(it))}" target="_blank" rel="noopener">¿Algo no cuadra? Avisar de un error</a>`:""}</div>
   </div>`;
   const sh=$("sheet");sh.hidden=false;document.body.style.overflow="hidden";drawMini(it);
