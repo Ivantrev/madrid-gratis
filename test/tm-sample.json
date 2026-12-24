@@ -1,0 +1,4 @@
+{"_embedded":{"events":[
+{"id":"Z1","name":"Banda Ejemplo","url":"https://www.ticketmaster.es/event/z1","dates":{"start":{"localDate":"2026-12-29","localTime":"21:00:00"}},"priceRanges":[{"min":25,"currency":"EUR"}],"classifications":[{"segment":{"name":"Music"}}],"_embedded":{"venues":[{"name":"Sala La Riviera","city":{"name":"Madrid"},"address":{"line1":"Paseo Bajo de la Virgen del Puerto"},"location":{"latitude":"40.4130","longitude":"-3.7215"}}]}},
+{"id":"Z2","name":"Banda Ejemplo","url":"https://www.ticketmaster.es/event/z2","dates":{"start":{"localDate":"2026-12-30","localTime":"21:00:00"}},"_embedded":{"venues":[{"name":"Sala La Riviera","location":{"latitude":"40.4130","longitude":"-3.7215"}}]}}
+]}}

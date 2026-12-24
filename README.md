@@ -1,0 +1,67 @@
+# Madrid gratis
+
+App web instalable (PWA) con planes en Madrid y la Comunidad: gratis y de pago, con mapa, horarios, filtros y favoritos. Cada noche se actualiza sola con la agenda de datos abiertos del Ayuntamiento de Madrid y, si quieres, con los eventos de Ticketmaster.
+
+## Qué hay en la carpeta
+
+| Archivo | Para qué sirve |
+|---|---|
+| `index.html` | La app |
+| `data.json` | Los planes que lee la app (se regenera cada noche; no lo edites a mano) |
+| `data/curated.json` | Planes revisados a mano: parques, museos, rutas, bares… **Aquí añades o corriges planes fijos** |
+| `scripts/update-data.mjs` | El script que descarga las agendas y regenera `data.json` |
+| `.github/workflows/actualizar-datos.yml` | Lanza el script cada noche (04:17 en Madrid) |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Para instalarla en el móvil y usarla sin conexión |
+| `test/` | Datos de ejemplo para probar el script |
+
+## Ponerla en marcha (unos 15 minutos, mejor desde un ordenador)
+
+1. **Crea una cuenta en GitHub** (github.com, gratis) y un repositorio nuevo **público** llamado, por ejemplo, `madrid-gratis`.
+2. **Sube los archivos**: en el repositorio, *Add file → Upload files* y arrastra **todo el contenido** de esta carpeta, incluida la carpeta `.github` (en Mac/Windows puede estar oculta: actívalo para ver archivos ocultos). Pulsa *Commit changes*.
+   - Si la carpeta `.github` no se sube, créala a mano: *Add file → Create new file*, escribe como nombre `.github/workflows/actualizar-datos.yml` y pega el contenido de ese archivo.
+3. **Activa la web**: *Settings → Pages → Build and deployment → Source: **GitHub Actions***. No hace falta elegir rama ni plantilla.
+4. **Primera actualización**: pestaña *Actions* → *Actualizar datos cada noche* → *Run workflow*. Cuando salga en verde, la dirección aparece en la propia ejecución: `https://TU-USUARIO.github.io/madrid-gratis/`. Abre el paso «Descargar agendas»: debe decir algo como `Madrid: 850 eventos`.
+   - Si al subir los archivos se lanzó solo una ejecución y salió en rojo, es normal: todavía no habías hecho el paso 3.
+   - Si dice `Madrid: ERROR`, puede que haya cambiado la dirección del archivo. Busca en datos.madrid.es «Actividades culturales y de ocio municipal en los próximos 100 días», copia el enlace del **JSON** y ponlo el primero en la lista `MADRID_URLS` de `scripts/update-data.mjs`. Mientras tanto la app funciona con los planes fijos.
+5. **Instálala en el móvil**: abre la dirección en Chrome (Android: menú ⋮ → *Instalar aplicación*) o en Safari (iPhone: botón Compartir → *Añadir a pantalla de inicio*).
+
+## Opcional: conciertos y espectáculos de Ticketmaster
+
+1. Regístrate en developer.ticketmaster.com y crea una app: te dan una *Consumer Key* gratuita.
+2. En tu repositorio: *Settings → Secrets and variables → Actions → New repository secret*. Nombre: `TM_API_KEY`. Valor: tu clave.
+3. Vuelve a lanzar el workflow. Ahora el registro dirá también `Ticketmaster: N eventos`.
+
+La clave queda guardada como secreto: no aparece en la web ni en el código.
+
+## Recibir avisos de errores
+
+Al final de `index.html`, busca `const CFG={repo:"",email:""};` y rellena **una** de las dos:
+- `repo:"TU-USUARIO/madrid-gratis"`: el botón «Avisar de un error» abre una incidencia en GitHub ya rellenada (la persona necesita cuenta de GitHub).
+- `email:"tucorreo@ejemplo.com"`: abre un correo ya rellenado.
+
+Si las dejas vacías, el botón no aparece.
+
+## Cómo funciona la actualización
+
+- Cada noche se descargan los eventos de los próximos 30 días y se juntan con los planes de `data/curated.json`.
+- Los eventos automáticos llevan su enlace oficial y la fecha de la descarga. Solo se muestra lo que viene en las fuentes: si no hay hora o precio, la ficha dice «Consulta».
+- Si una fuente falla una noche, se conservan sus eventos de la noche anterior (quitando los que ya pasaron).
+- Los planes fijos de `data/curated.json` (horarios de museos, bares, rutas…) **no se actualizan solos**: revísalos de vez en cuando.
+- Si GitHub pausa el workflow por inactividad, te avisará por correo: reactívalo en *Actions*.
+
+## Probar el script en tu ordenador
+
+Con Node.js 20 o superior:
+
+```bash
+node scripts/update-data.mjs --madrid=test/madrid-sample.json --tm=test/tm-sample.json --today=2026-12-26
+```
+
+Para descargar los datos reales, sin argumentos: `node scripts/update-data.mjs`.
+
+## Fuentes
+
+- Agenda de actividades culturales y de ocio municipal (datos abiertos del Ayuntamiento de Madrid).
+- Ticketmaster Discovery API (opcional).
+- El tiempo: Open-Meteo.
+- Planes fijos: webs oficiales de museos, ayuntamientos, Comunidad de Madrid, Patrimonio Nacional y guías citadas en cada ficha.
