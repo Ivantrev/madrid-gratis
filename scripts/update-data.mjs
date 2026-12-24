@@ -44,14 +44,13 @@ async function getJson(url, tries = 3) {
 }
 
 /* ---------- 1) Agenda del Ayuntamiento de Madrid ---------- */
-function tagsFor(type, audience, title, free) {
+function tagsFor(type, audience, title, place) {
   const t = (type + " " + audience + " " + title).toLowerCase();
-  const g = new Set(["cubierto"]);
+  const g = new Set(/biblioteca|centro|museo|teatro|sala\b|auditorio/i.test(place) ? ["cubierto"] : []);
   if (/musica|concierto|jazz|flamenco|coro/.test(t)) g.add("musica");
   if (/exposici|teatro|danza|artes|cine|fotograf|museo|pintur/.test(t)) g.add("arte");
   if (/infantil|niñ|familia|cuentacuento|titere|títere|marioneta/.test(t)) g.add("ninos");
   if (/aire libre|paseo|ruta|parque|calle/.test(t)) { g.delete("cubierto"); g.add("aire"); }
-  if (free) g.add("sinreserva");
   return [...g];
 }
 function zonaFor(ev) {
@@ -93,7 +92,7 @@ function mapMadrid(json, today) {
     const base = {
       id: "am" + id, c: /navid|belén|belen|reyes magos|villancic|nochevieja|campanadas/i.test(title + " " + desc) ? ["navidad"] : [],
       t: title, w: [place, street].filter(Boolean).join(", ") || "Madrid", z: zonaFor(ev), mun: "Madrid",
-      pr: free ? "gratis" : "pago", g: tagsFor(type, String(ev.audience || ""), title, free),
+      pr: free ? "gratis" : "pago", g: tagsFor(type, String(ev.audience || ""), title, place),
       n: [desc, !free && price ? "Precio: " + price + "." : "", free && price ? price : ""].filter(Boolean).join(" ").slice(0, 600),
       ll: [Math.round(lat * 1e5) / 1e5, Math.round(lon * 1e5) / 1e5], src: httpsOnly(ev.link) || "https://www.madrid.es", rev: today, auto: "madrid",
     };
