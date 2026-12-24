@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Madrid gratis</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
 <meta name="theme-color" content="#2a1d5c">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -129,13 +131,16 @@ main .wrap{padding-top:22px;padding-bottom:110px}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 
 /* mapa */
-.mapbox{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 45%,light-dark(#f3f5ff,#161a2e),light-dark(#e9ecf8,#0f1222));box-shadow:var(--sh)}
-.mapbox svg{display:block;width:100%;height:min(68vh,580px);touch-action:none;cursor:grab}
-.mapbox svg.drag{cursor:grabbing}
-.zb{position:absolute;right:12px;top:12px;display:grid;gap:8px}
+.mapbox{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--sh)}
+#map{width:100%;height:min(68vh,580px);background:#e9ecf0}
+#minimap{width:100%;height:190px;background:#e9ecf0;isolation:isolate}
+.pin,.clu{display:grid;place-items:center;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 6px rgb(0 0 0/.35)}
+.pin.ev,.pin.sel.ev{background:var(--red)}.pin{background:var(--sky)}
+.pin.sel{border-color:#14121f;transform:scale(1.25)}
+.clu{background:#2a1d5c}
+.zb{z-index:1000;position:absolute;right:12px;top:12px;display:grid;gap:8px}
 .zb button{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:800;cursor:pointer;box-shadow:var(--sh)}
 .zb button.txt{width:auto;padding:0 12px;font-size:14px;font-weight:700}
-.dot{cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:12px 2px 6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 #mappanel{margin-top:16px}
@@ -164,7 +169,6 @@ footer .wrap{padding-top:18px;padding-bottom:100px}
 .days{display:flex;flex-wrap:wrap;gap:6px}
 .days span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--chip)}
 .mini{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 45%,light-dark(#f3f5ff,#161a2e),light-dark(#e9ecf8,#0f1222))}
-.mini svg{display:block;width:100%;height:190px}
 .pacts{display:flex;flex-wrap:wrap;gap:8px}
 .pacts a,.pacts button{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
 .pacts a.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -248,11 +252,11 @@ footer .wrap{padding-top:18px;padding-bottom:100px}
     <div class="list" id="list"></div>
     <div id="mapview" hidden>
       <div class="mapbox">
-        <svg id="map" role="img" aria-label="Plano de Madrid con los planes filtrados"></svg>
+        <div id="map" role="region" aria-label="Mapa de Madrid con los planes filtrados"></div>
         <div class="zb"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button class="txt" id="zall">Comunidad</button><button class="txt" id="zcen">Capital</button></div>
       </div>
-      <div class="legend"><span><i style="background:var(--red)"></i>Eventos</span><span><i style="background:var(--sky)"></i>Sitios fijos</span><span>El número indica varios planes en el mismo sitio</span></div>
-      <div class="small">Plano sin calles: cada punto está en su ubicación real; la cuadrícula se adapta al zoom (mira la escala). Arrastra para moverte y toca un punto para ver el plan.</div>
+      <div class="legend"><span><i style="background:var(--red)"></i>Eventos</span><span><i style="background:var(--sky)"></i>Sitios fijos</span><span>Los círculos oscuros agrupan varios planes: tócalos para acercarte</span></div>
+      <div class="small">Toca un punto para ver qué hay. El mapa necesita conexión a internet.</div>
       <div id="mappanel" aria-live="polite"></div>
     </div>
   </div>
@@ -269,6 +273,8 @@ footer .wrap{padding-top:18px;padding-bottom:100px}
   </div>
 </footer>
 
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
 <script>
 {
 const CATS=[["todo","Todo"],["evento","Eventos"],["navidad","Navidad"],["parque","Parques"],["museo","Museos"],["mirador","Miradores"],["mercado","Mercados"],["ruta","Rutas"],["pueblo","Pueblos"],["expo","Exposiciones"],["escena","Teatro y circo"],["bar","Bares y salas"],["atraccion","Atracciones"],["fav","Guardados"]];
@@ -447,51 +453,40 @@ function stats(){
   $("stats").innerHTML=[["ahora",open,"abiertos ahora"],["semana",ev,"eventos esta semana"],["sitios",free,"sitios gratis"]].map(([k,n,l])=>`<button class="stat" data-stat="${k}"><b>${n}</b><span>${l}</span></button>`).join("");
 }
 
-/* ---------- mapa ---------- */
-const LA0=39.95,LA1=41.20,LO0=-4.45,LO1=-3.10,MW=1000,MH=Math.round(MW*(LA1-LA0)/((LO1-LO0)*Math.cos(40.41*Math.PI/180)));
-const px=(la,lo)=>[(lo-LO0)/(LO1-LO0)*MW,(LA1-la)/(LA1-LA0)*MH];
-const KM=MW/((LO1-LO0)*111.32*Math.cos(40.41*Math.PI/180));
-const CEN=px(40.4169,-3.7035);
-let vb={w:420,h:0,x:0,y:0},sel=null,lastR=[];
-function center(c,w){vb.w=w;vb.h=w*MH/MW;vb.x=c[0]-w/2;vb.y=c[1]-vb.h/2}
-const CAPW=KM*9;center(CEN,CAPW);
-function drawMap(r){
-  lastR=r;const svg=$("map");const ratio=svg.clientHeight/(svg.clientWidth||1)||0.9;
-  vb.h=vb.w*ratio;
-  svg.setAttribute("viewBox",[vb.x,vb.y,vb.w,vb.h].map(n=>n.toFixed(1)).join(" "));
-  const k=vb.w/(svg.clientWidth||400),groups={};
-  r.forEach(it=>{const ll=it.ll;if(!ll)return;const key=ll.join();(groups[key]=groups[key]||{ll,items:[]}).items.push(it)});
-  let g="";
-  const kms=vb.w/KM,stp=kms>80?20:kms>30?10:kms>12?5:1,G=KM*stp;
-  for(let x=Math.ceil(vb.x/G)*G;x<vb.x+vb.w;x+=G)g+=`<line x1="${x}" y1="${vb.y}" x2="${x}" y2="${vb.y+vb.h}"/>`;
-  for(let y=Math.ceil(vb.y/G)*G;y<vb.y+vb.h;y+=G)g+=`<line x1="${vb.x}" y1="${y}" x2="${vb.x+vb.w}" y2="${y}"/>`;
-  const lvl=kms>25?"r":"c";
-  const refs=REF.filter(r=>(r[3]||"c")===lvl).map(([n,la,lo])=>{const[x,y]=px(la,lo);return`<text x="${x}" y="${lvl==="r"?y+20*k:y}" font-size="${13*k}" text-anchor="middle" fill="var(--mut)" opacity=".75" font-weight="600">${esc(n)}</text>`}).join("");
-  const dots=Object.values(groups).map(gr=>{const[x,y]=px(...gr.ll),n=gr.items.length,ev=gr.items.some(i=>i.k==="evento"),hit=gr.items.some(i=>S.hits.includes(i.id)),on=sel===gr.ll.join(),rad=(n>1?15:11)*k;
-    return`<g class="dot" data-g="${gr.ll.join()}" tabindex="0" role="button" aria-label="${esc(gr.items.map(i=>i.t).join(", "))}"><circle cx="${x}" cy="${y}" r="${rad*(on?1.3:1)}" fill="${ev?"var(--red)":"var(--sky)"}" stroke="${hit||on?"var(--ink)":"var(--card)"}" stroke-width="${3*k}"/>${n>1?`<text x="${x}" y="${y}" dy=".35em" text-anchor="middle" font-size="${13*k}" font-weight="800" fill="#fff">${n}</text>`:""}</g>`}).join("");
-  const bar=`<g transform="translate(${vb.x+vb.w*0.04},${vb.y+vb.h*0.95})"><rect width="${G}" height="${4*k}" fill="var(--ink)"/><text y="${-6*k}" font-size="${12*k}" fill="var(--ink)">${stp} km</text></g>`;
-  const north=`<text x="${vb.x+vb.w*0.04}" y="${vb.y+vb.h*0.08}" font-size="${16*k}" font-weight="800" fill="var(--ink)">N ↑</text>`;
-  svg.innerHTML=`<g stroke="var(--line)" stroke-width="${1*k}">${g}</g>${refs}${dots}${bar}${north}`;
-  const gr=sel&&groups[sel];
-  $("mappanel").innerHTML=gr?`<div class="ph">${gr.items.length>1?gr.items.length+" planes en este sitio":"En este sitio"}</div><div class="list">${gr.items.map(card).join("")}</div>`:(Object.keys(groups).length?`<div class="small">Toca un punto para ver qué hay.</div>`:`<div class="empty">No hay planes con estos filtros.</div>`);
+/* ---------- mapa (Leaflet + OpenStreetMap) ---------- */
+const CEN=[40.4169,-3.7035],COM=[[39.9,-4.58],[41.17,-3.05]];
+let lmap=null,layer=null,mini=null,sel=null,lastR=[];
+const tiles=m=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
+const pin=(items,on)=>L.divIcon({className:"",iconSize:[26,26],html:`<div class="pin${items.some(i=>i.k==="evento")?" ev":""}${on?" sel":""}" style="width:26px;height:26px">${items.length>1?items.length:""}</div>`});
+function initMap(){
+  if(lmap)return;
+  lmap=L.map("map",{center:CEN,zoom:13,zoomControl:false});tiles(lmap);
+  layer=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,
+    iconCreateFunction:c=>{const n=c.getAllChildMarkers().reduce((a,m)=>a+m.options.n,0);return L.divIcon({className:"",iconSize:[40,40],html:`<div class="clu" style="width:40px;height:40px">${n}</div>`})}});
+  lmap.addLayer(layer);
 }
-function zoom(f){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,ra=vb.h/vb.w;vb.w=Math.min(1100,Math.max(KM*1.5,vb.w*f));vb.h=vb.w*ra;vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;drawMap(lastR)}
-$("zin").addEventListener("click",()=>zoom(0.7));
-$("zout").addEventListener("click",()=>zoom(1/0.7));
-$("zall").addEventListener("click",()=>{center([MW/2,MH/2],1000);drawMap(lastR)});
-$("zcen").addEventListener("click",()=>{center(CEN,CAPW);drawMap(lastR)});
+function panel(groups){
+  const gr=sel&&groups[sel];
+  $("mappanel").innerHTML=gr?`<div class="ph">${gr.items.length>1?gr.items.length+" planes en este sitio":"En este sitio"}</div><div class="list">${gr.items.map(card).join("")}</div>`:(Object.keys(groups).length?"":`<div class="empty">No hay planes con estos filtros.</div>`);
+}
+function drawMap(r){
+  lastR=r;initMap();lmap.invalidateSize();
+  const groups={};
+  r.forEach(it=>{if(!it.ll)return;const key=it.ll.join();(groups[key]=groups[key]||{ll:it.ll,items:[]}).items.push(it)});
+  layer.clearLayers();
+  layer.addLayers(Object.entries(groups).map(([key,gr])=>{
+    const m=L.marker(gr.ll,{n:gr.items.length,icon:pin(gr.items,sel===key),title:gr.items.map(i=>i.t).join(", ")});
+    m.on("click",()=>{sel=key;drawMap(lastR);$("mappanel").scrollIntoView({block:"nearest",behavior:"smooth"})});
+    return m;
+  }));
+  panel(groups);
+}
+$("zin").addEventListener("click",()=>lmap.zoomIn());
+$("zout").addEventListener("click",()=>lmap.zoomOut());
+$("zall").addEventListener("click",()=>lmap.fitBounds(COM));
+$("zcen").addEventListener("click",()=>lmap.setView(CEN,13));
 $("v-lista").addEventListener("click",()=>{S.view="lista";render()});
 $("v-mapa").addEventListener("click",()=>{S.view="mapa";render()});
-{
-  const svg=$("map");let st=null,moved=false;
-  svg.addEventListener("pointerdown",e=>{st={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,g:e.target.closest(".dot")?.dataset.g};moved=false;svg.setPointerCapture(e.pointerId);svg.classList.add("drag")});
-  svg.addEventListener("pointermove",e=>{if(!st)return;const s=vb.w/svg.clientWidth,dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){vb.x=st.vx-dx*s;vb.y=st.vy-dy*s;svg.setAttribute("viewBox",[vb.x,vb.y,vb.w,vb.h].join(" "))}});
-  const end=e=>{if(!st)return;svg.classList.remove("drag");const was=moved,g=st.g;st=null;if(was){drawMap(lastR);return}
-    if(g){sel=sel===g?null:g;drawMap(lastR);if(sel)$("mappanel").scrollIntoView({block:"nearest"})}};
-  svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",()=>{st=null;svg.classList.remove("drag")});
-  svg.addEventListener("keydown",e=>{const el=e.target.closest(".dot");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel=sel===el.dataset.g?null:el.dataset.g;drawMap(lastR)}});
-  new ResizeObserver(()=>{if(S.view==="mapa")drawMap(lastR)}).observe(svg);
-}
 $("zona").innerHTML='<option value="">Toda la Comunidad</option><option value="@cap">Solo Madrid capital</option><option value="@com">Solo fuera de la capital</option><optgroup label="Madrid capital">'+ZONAS.map(z=>`<option>${esc(z)}</option>`).join("")+'</optgroup><optgroup label="Comunidad de Madrid">'+ZCOM.map(z=>`<option>${esc(z)}</option>`).join("")+'</optgroup>';
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -561,14 +556,13 @@ function reportLink(it){
 }
 const MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const longDate=s=>{if(!s)return"";const t=new Date(s+"T12:00");return t.getDate()+" de "+MESL[t.getMonth()]+" de "+t.getFullYear()};
-function miniMap(it){
-  if(!it.ll)return"";
-  const c=px(...it.ll),w=KM*(it.mun==="Madrid"?3.5:18),h=w*0.45,x0=c[0]-w/2,y0=c[1]-h/2,u=w/560;
-  const kms=w/KM,stp=kms>12?5:1,G=KM*stp,lvl=kms>25?"r":"c";
-  let g="";for(let x=Math.ceil(x0/G)*G;x<x0+w;x+=G)g+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+h}"/>`;for(let y=Math.ceil(y0/G)*G;y<y0+h;y+=G)g+=`<line x1="${x0}" y1="${y}" x2="${x0+w}" y2="${y}"/>`;
-  const near=DATA.filter(o=>o.ll&&o.id!==it.id).map(o=>{const[p,q]=px(...o.ll);return(p>x0&&p<x0+w&&q>y0&&q<y0+h)?`<circle cx="${p}" cy="${q}" r="${5*u}" fill="var(--mut)" opacity=".35"/>`:""}).join("");
-  const refs=REF.filter(r=>(r[3]||"c")===(it.mun==="Madrid"?"c":"r")).map(([n,la,lo])=>{const[p,q]=px(la,lo);return(p>x0&&p<x0+w&&q>y0&&q<y0+h)?`<text x="${p}" y="${q}" font-size="${12*u}" text-anchor="middle" fill="var(--mut)" font-weight="600" opacity=".8">${esc(n)}</text>`:""}).join("");
-  return`<div class="mini"><svg viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="Ubicación de ${esc(it.t)}"><g stroke="var(--line)" stroke-width="${u}">${g}</g>${refs}${near}<circle cx="${c[0]}" cy="${c[1]}" r="${22*u}" fill="var(--c)" opacity=".2"/><circle cx="${c[0]}" cy="${c[1]}" r="${10*u}" fill="var(--c)" stroke="var(--card)" stroke-width="${3*u}"/><g transform="translate(${x0+w*0.04},${y0+h*0.9})"><rect width="${G}" height="${3*u}" fill="var(--ink)"/><text y="${-5*u}" font-size="${11*u}" fill="var(--ink)">${stp} km</text></g></svg></div>`;
+function miniMap(it){return it.ll?`<div class="mini"><div id="minimap" role="img" aria-label="Ubicación de ${esc(it.t)}"></div></div>`:""}
+function drawMini(it){
+  if(mini){mini.remove();mini=null}
+  if(!it.ll||!$("minimap"))return;
+  mini=L.map("minimap",{center:it.ll,zoom:15,zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false});
+  tiles(mini);L.marker(it.ll,{icon:pin([it],false),interactive:false}).addTo(mini);
+  setTimeout(()=>mini&&mini.invalidateSize(),60);
 }
 function openDetail(id,keep){
   const it=DATA.find(d=>d.id===id);if(!it)return;
@@ -597,7 +591,7 @@ function openDetail(id,keep){
    <div class="pacts"><a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">Fuente oficial o noticia</a>`:""}</div>
    <div class="rev"><span>Datos comprobados el ${esc(longDate(it.rev||META.updated))}${it.auto?" · se actualiza cada noche":""}</span>${reportLink(it)?`<a href="${esc(reportLink(it))}" target="_blank" rel="noopener">¿Algo no cuadra? Avisar de un error</a>`:""}</div>
   </div>`;
-  const sh=$("sheet");sh.hidden=false;document.body.style.overflow="hidden";
+  const sh=$("sheet");sh.hidden=false;document.body.style.overflow="hidden";drawMini(it);
   if(!keep)P.scrollTop=0,P.querySelector(".x").focus();
 }
 function closeDetail(){if(!openId)return;openId=null;$("sheet").hidden=true;document.body.style.overflow="";if(lastFocus&&lastFocus.focus)lastFocus.focus()}
