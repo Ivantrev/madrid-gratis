@@ -34,6 +34,13 @@ DOW = {"6017808": [1, 2, 3, 4, 5], "4847190": LUN, "5682031": [0, 6], "2069": [1
        "2073": [1, 2, 3, 4, 5], "2114": LUN, "2086": [3, 4], "2061": LUN, "50361458": LUN, "2079": LUN, "2213": LUN,
        "3349": LUN, "20605": LUN, "2087": [1, 2, 3, 4, 5]}
 
+# franjas gratuitas estructuradas (w0 = domingo), para la lista «Museos gratis hoy»
+def franjas(dias, a, b): return {"w%d" % d: [[a, b]] for d in dias}
+FRANJA = {"12329440": franjas([1, 2, 3, 4], "18:00", "20:00"), "3348": franjas([3, 4], "16:00", "18:30"),
+          "3349": franjas([3, 4], "16:00", "18:30"), "2056": {**franjas([2], "15:00", "17:00"), **franjas([0], "18:30", "20:00")},
+          "2061": franjas([3, 0], "15:00", "18:00"), "2062": franjas([1, 2, 3, 4], "16:00", "18:00"),
+          "2087": franjas([1], "10:00", "10:00")}
+
 origen, fecha = sys.argv[1:3]
 out = []
 for x in json.load(open(origen, encoding="utf-8-sig"), strict=False)["@graph"]:
@@ -50,6 +57,7 @@ for x in json.load(open(origen, encoding="utf-8-sig"), strict=False)["@graph"]:
           "n": (motivo + " " + recorta(desc, 220)).strip(), "tr": recorta(m.group(0), 200) if m else None,
           "ll": [round(loc["latitude"], 5), round(loc["longitude"], 5)], "mun": "Madrid", "rev": fecha,
           "src": (x.get("relation") or "").replace("http://", "https://"), "ficha": 1, "sinh": None if hor else 1}
+    if i in FRANJA: it["hrs"] = {"*": [], **FRANJA[i]}
     if i == "2071": it["g"] = ["aire", "arte"]
     out.append({k: v for k, v in it.items() if v is not None})
 with open("data/museos.json", "w", encoding="utf-8") as fh:
