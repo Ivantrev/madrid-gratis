@@ -326,7 +326,7 @@ html{scroll-padding-top:130px}
 
 <footer>
   <div class="wrap">
-    Fuentes: <span id="autosrc"></span>parques y mercados municipales (datos abiertos del Ayuntamiento de Madrid, CC BY 4.0), programa de Navidad del Ayuntamiento (diario.madrid.es), esmadrid.com, comunidad.madrid, Patrimonio Nacional, los ayuntamientos de cada municipio, las webs de cada museo y, para bares y salas, guías y grupos de Meetup, consultadas en diciembre de 2026. Los horarios de festivos (24, 25 y 31 de diciembre, 1 y 6 de enero) cambian a menudo: confírmalos antes de ir. Los conciertos gratuitos suelen ser con aforo limitado.
+    Fuentes: <span id="autosrc"></span>parques y mercados municipales (datos abiertos del Ayuntamiento de Madrid, CC BY 4.0), sendas por la naturaleza (Comunidad de Madrid, CC BY 4.0, datos de 2018), programa de Navidad del Ayuntamiento (diario.madrid.es), esmadrid.com, comunidad.madrid, Patrimonio Nacional, los ayuntamientos de cada municipio, las webs de cada museo y, para bares y salas, guías y grupos de Meetup, consultadas en diciembre de 2026. Los horarios de festivos (24, 25 y 31 de diciembre, 1 y 6 de enero) cambian a menudo: confírmalos antes de ir. Los conciertos gratuitos suelen ser con aforo limitado.
   </div>
 </footer>
 </div>
@@ -392,6 +392,7 @@ function nextDate(it){
 }
 function fmt(s){const t=new Date(s+"T12:00");const td=iso(today()),tm=iso(add(today(),1));const base=t.getDate()+" "+MES[t.getMonth()];if(s===td)return"Hoy, "+base;if(s===tm)return"Mañana, "+base;return DIA[t.getDay()][0].toUpperCase()+DIA[t.getDay()].slice(1)+" "+base}
 function whenText(it){
+  if(it.ruta)return"Datos de 2018 · confirma antes de ir";
   if(it.ficha)return it.sinh?"Horario sin confirmar":"Horario habitual · en festivos puede variar";
   if(it.cartel)return"En cartel hasta el "+fmt(it.to).replace(/^\S+ /,"")+" · consulta días y horas";
   if(it.k!=="evento"){const n=nextDate(it),h=it.to?" · hasta el "+fmt(it.to).replace(/^\S+ /,""):"";return(n&&n!==iso(today())?"Abre: "+fmt(n).toLowerCase():(n?"Abierto hoy":""))+h}
@@ -658,11 +659,17 @@ function reportLink(it){
 const MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const longDate=s=>{if(!s)return"";const t=new Date(s+"T12:00");return t.getDate()+" de "+MESL[t.getMonth()]+" de "+t.getFullYear()};
 function miniMap(it){return it.ll?`<div class="mini"><div id="minimap" role="img" aria-label="Ubicación de ${esc(it.t)}"></div></div>`:""}
+let trazos=null;
+function drawTrack(it,m){
+  trazos=trazos||fetch("rutas.json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{trazos=null;return{}});
+  trazos.then(t=>{if(mini!==m||!t[it.id])return;const l=L.polyline(t[it.id],{color:COL.ruta,weight:4,interactive:false}).addTo(m);m.invalidateSize();m.fitBounds(l.getBounds(),{padding:[18,18],animate:false})});
+}
 function drawMini(it){
   if(mini){mini.remove();mini=null}
   if(!it.ll||!$("minimap"))return;
   mini=L.map("minimap",{center:it.ll,zoom:15,zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false});
   tiles(mini);L.marker(it.ll,{icon:pin([it],false),interactive:false}).addTo(mini);
+  if(it.ruta)drawTrack(it,mini);
   setTimeout(()=>mini&&mini.invalidateSize(),60);
 }
 function openDetail(id,keep){
@@ -672,7 +679,7 @@ function openDetail(id,keep){
   const xmas=it.c.includes("navidad"),col=it.k==="evento"&&xmas?COL.navidad:COL[it.k];
   const ic=it.k==="evento"?(it.g.includes("musica")?ICO.musica:xmas?ICO.navidad:ICO.evento):ICO[it.k];
   const nd=it.k==="evento"?nextDate(it):null,fav=S.fav.includes(it.id),p=PR[it.pr];
-  const map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(it.w+", "+(it.mun||"Madrid"));
+  const map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(it.ruta?it.ll.join(","):it.w+", "+(it.mun||"Madrid"));
   const t0=iso(today()),fut=it.k==="evento"?it.d.filter(x=>x>=t0):[];
   const dt=nd?(()=>{const t=new Date(nd+"T12:00");return`<div class="date"><b>${t.getDate()}</b><span>${MES[t.getMonth()]}</span></div>`})():`<span class="tag">${esc(KIND[it.k])}</span>`;
   const src=/^https:\/\//.test(it.src||"")?it.src:"";
@@ -684,14 +691,14 @@ function openDetail(id,keep){
    <div><div class="kind">${esc(KIND[it.k])}${xmas?" · Navidad":""} · ${esc(it.mun&&it.mun!=="Madrid"?it.mun+" · "+it.z:it.z)}</div><h2 id="shtitle">${esc(it.t)}</h2></div>
    <div class="meta2">${badge(it)}<span class="price ${p[1]}">${esc(p[0])}</span></div>
    <div class="sec"><h3>Cuándo</h3><p><b>${esc(whenText(it))}</b></p>${fut.length>1?`<div class="days">${fut.slice(0,14).map(x=>`<span>${esc(fmt(x))}</span>`).join("")}${fut.length>14?`<span>y ${fut.length-14} más</span>`:""}</div>`:""}</div>
-   <div class="sec"><h3>Horario</h3><p>${esc(it.h)}</p></div>
+   <div class="sec"><h3>${it.ruta?"Recorrido":"Horario"}</h3><p>${esc(it.h)}</p></div>
    <div class="sec"><h3>Dónde${distText(it)?" · "+distText(it):""}</h3><p>${esc(it.w)}${it.mun&&it.mun!=="Madrid"&&!it.w.includes(it.mun)?", "+esc(it.mun):""}</p></div>
    ${it.tr?`<div class="sec"><h3>Cómo llegar en transporte público</h3><p>${esc(it.tr)}</p></div>`:""}
    ${it.n?`<div class="sec"><h3>Lo que conviene saber</h3><p>${esc(it.n)}</p></div>`:""}
    ${miniMap(it)}
    <div class="chips">${it.g.map(g=>`<span>${esc(TAGN[g])}</span>`).join("")}</div>
    <div class="pacts"><a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a><button data-share="${esc(it.id)}">Compartir</button>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">Fuente oficial o noticia</a>`:""}</div>
-   <div class="rev"><span>${it.ficha?"Del listado municipal (CC BY 4.0), descargado el":"Datos comprobados el"} ${esc(longDate(it.rev||META.updated))}${it.auto?" · se actualiza cada noche":""}</span>${reportLink(it)?`<a href="${esc(reportLink(it))}" target="_blank" rel="noopener">¿Algo no cuadra? Avisar de un error</a>`:""}</div>
+   <div class="rev"><span>${it.ruta?"Comunidad de Madrid (CC BY 4.0), datos del":it.ficha?"Del listado municipal (CC BY 4.0), descargado el":"Datos comprobados el"} ${esc(longDate(it.rev||META.updated))}${it.auto?" · se actualiza cada noche":""}</span>${reportLink(it)?`<a href="${esc(reportLink(it))}" target="_blank" rel="noopener">¿Algo no cuadra? Avisar de un error</a>`:""}</div>
   </div>`;
   const sh=$("sheet");sh.hidden=false;document.body.style.overflow="hidden";drawMini(it);
   if(!keep)P.scrollTop=0,P.querySelector(".x").focus();

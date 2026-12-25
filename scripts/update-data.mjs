@@ -152,7 +152,8 @@ function mapTicketmaster(json, today) {
 /* ---------- principal ---------- */
 const today = madridToday();
 const curated = JSON.parse(await readFile("data/curated.json", "utf8"));
-const fichas = JSON.parse(await readFile("data/fichas.json", "utf8")).items; // parques y mercados municipales
+const fichas = [];                      // parques, mercados y rutas de datos abiertos (copia fija)
+for (const f of ["data/fichas.json", "data/rutas.json"]) fichas.push(...JSON.parse(await readFile(f, "utf8")).items);
 let previous = { items: [] };
 try { previous = JSON.parse(await readFile("data.json", "utf8")); } catch {}
 const prevOf = src => (previous.items || []).filter(i => i.auto === src);
