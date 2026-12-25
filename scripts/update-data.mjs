@@ -152,6 +152,7 @@ function mapTicketmaster(json, today) {
 /* ---------- principal ---------- */
 const today = madridToday();
 const curated = JSON.parse(await readFile("data/curated.json", "utf8"));
+const fichas = JSON.parse(await readFile("data/fichas.json", "utf8")).items; // parques y mercados municipales
 let previous = { items: [] };
 try { previous = JSON.parse(await readFile("data.json", "utf8")); } catch {}
 const prevOf = src => (previous.items || []).filter(i => i.auto === src);
@@ -188,8 +189,9 @@ let auto = [...madrid, ...tm].filter(live);
 auto.sort((a, b) => (a.d?.[0] || a.from || today).localeCompare(b.d?.[0] || b.from || today));
 if (auto.length > MAX_AUTO) { report.push(`Recortados ${auto.length - MAX_AUTO} eventos por el tope`); auto = auto.slice(0, MAX_AUTO); }
 
-const ids = new Set(curated.items.map(i => i.id));
-const items = [...curated.items, ...auto.filter(i => !ids.has(i.id))];
+const base = [...curated.items, ...fichas];
+const ids = new Set(base.map(i => i.id));
+const items = [...base, ...auto.filter(i => !ids.has(i.id))];
 const until = items.filter(i => i.k === "evento").flatMap(i => i.d).sort().pop() || addDays(today, DAYS_AHEAD);
 const strip = o => JSON.parse(JSON.stringify(o)); // quita los undefined
 await writeFile("data.json", JSON.stringify(strip({ updated: today, until, sources, ref: curated.ref, items })).replace(/\},\{"id"/g, '},\n{"id"'));
