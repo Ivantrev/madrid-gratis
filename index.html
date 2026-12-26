@@ -229,6 +229,7 @@ html{scroll-padding-top:130px}
 .card .hrs{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card{position:relative}
 .shr{position:absolute;top:12px;right:56px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:999px;background:rgb(255 255 255/.92);color:#1d1b17;cursor:pointer}.shr svg{width:19px;height:19px}
+.donetag.nuevo{color:#a3243b}
 .donetag{position:absolute;top:70px;right:12px;padding:3px 10px;border-radius:999px;background:rgb(255 255 255/.92);color:#1f6b4f;font-size:12px;font-weight:700}
 .lh{margin:14px 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 #listnote{margin:0 0 14px}
@@ -328,6 +329,7 @@ html{scroll-padding-top:130px}
 <section class="more" id="more" hidden>
   <div class="wrap">
     <label class="sw"><input type="checkbox" id="onlyfree" checked> Solo planes gratis (quita la marca para ver también planes de pago: conciertos, teatro, pistas de hielo…)</label>
+    <label class="sw"><input type="checkbox" id="adult"> Sin planes infantiles: oculta talleres para niños, ludotecas, cuentacuentos y títeres</label>
     <label class="sw"><input type="checkbox" id="student"> Tengo carné de estudiante (18–25 años): cuenta los museos que me salen gratis todo el día</label>
     <div>
       <h2>Lo que buscas</h2>
@@ -411,10 +413,10 @@ const DIA=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"]
 function iso(t){return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
 let DATA=[],REF=[],META={};
 /* ---------- estado ---------- */
-const S={view:"lista",student:false,cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,fav:[],done:[],list:"",hora:"",hits:[]};
+const S={view:"lista",student:false,cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,fav:[],done:[],list:"",hora:"",adult:false,hits:[]};
 const LS="mg-v1";
-try{const s=JSON.parse(localStorage.getItem(LS)||"{}");for(const k of["cat","tags","zona","free","fav","done","student"])if(s[k]!==undefined)S[k]=s[k]}catch(e){}
-function save(){try{localStorage.setItem(LS,JSON.stringify({cat:S.cat,tags:S.tags,zona:S.zona,free:S.free,fav:S.fav,done:S.done,student:S.student}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem(LS)||"{}");for(const k of["cat","tags","zona","free","fav","done","student","adult"])if(s[k]!==undefined)S[k]=s[k]}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify({cat:S.cat,tags:S.tags,zona:S.zona,free:S.free,fav:S.fav,done:S.done,student:S.student,adult:S.adult}))}catch(e){}}
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -504,6 +506,7 @@ function atardecer(d){ /* hora de la puesta de sol en Madrid (fórmula solar apr
   return new Date((T+H/360-2440587.5)*864e5).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"});
 }
 const LISTAS=[
+ ["nuevo","Novedades",it=>NUEVO.has(it.id),()=>"Planes nuevos desde tu visita del "+(DESDE?fmt(DESDE).toLowerCase().replace(/^hoy, |^mañana, /,""):"")+"."],
  ["museos","Museos gratis hoy",it=>{if(it.k!=="museo"||it.pr==="pago"||it.pr==="consulta")return false;const t=iso(today());if(!openOn(it,[t])||festivoSinDato(it,t))return false;const h=hoursFor(it,t);if(h)return h.length>0;return it.pr==="gratis"||(S.student&&it.pr==="estudiantes")},
    ()=>(FESTIVOS.includes(iso(today()).slice(5))?"Hoy es festivo o víspera: muchos museos cierran, confírmalo antes de ir. ":"")+"Solo salen los museos cuya franja gratuita de hoy consta."],
  ["finde","Este finde",it=>["evento","expo","escena","bar"].includes(it.k)&&openOn(it,finde()),()=>"Eventos, exposiciones y salas con algo este fin de semana."],
@@ -575,7 +578,7 @@ function aunVale(it,ds){
 }
 function propuestas(ds,n){
   const rain=llueve(),dia=hm()<"17:30";
-  const c=DATA.filter(it=>!it.osm).map(it=>{const v=aunVale(it,ds);if(!v)return null;
+  const c=DATA.filter(it=>!it.osm&&!(S.adult&&esInfantil(it))).map(it=>{const v=aunVale(it,ds);if(!v)return null;
     if(rain&&it.g.includes("aire")&&!it.g.includes("cubierto"))return null;
     let p=interes(it)*1.5+(!it.auto&&!it.ficha?2:0)+azar(it.id)*5-(v.h?0:2);
     if(rain&&it.g.includes("cubierto"))p+=1;if(!rain&&dia&&it.g.includes("aire"))p+=1;
@@ -622,13 +625,27 @@ function sorprende(){
 function cercanos(it,ds){
   if(!it.ll||!ds)return[];
   const out=[],kinds={},cl=clave(it);
-  DATA.map(x=>{if(x.id===it.id||clave(x)===cl||!x.ll)return null;const d=distKm(it.ll,x.ll);if(d>1.2)return null;const v=aunVale(x,ds);if(!v)return null;
+  DATA.map(x=>{if(x.id===it.id||clave(x)===cl||!x.ll||(S.adult&&esInfantil(x)))return null;const d=distKm(it.ll,x.ll);if(d>1.2)return null;const v=aunVale(x,ds);if(!v)return null;
       return{x,d,p:interes(x)+(!x.auto&&!x.ficha?2:0)+(x.osm?-1:0)-d*2+(v.h?0:-1)}})
     .filter(Boolean).sort((a,b)=>b.p-a.p)
     .forEach(o=>{if(out.length<3&&!kinds[o.x.k]){out.push(o);kinds[o.x.k]=1}});
   return out;
 }
 const aPie=d=>{const m=Math.max(1,Math.round(d*1.3/4.8*60));return(d<1?Math.max(50,Math.round(d*20)*50)+" m":d.toFixed(1).replace(".",",")+" km")+" · "+m+" min a pie"};
+const INFANTIL=/infantil|ludoteca|cuentacuento|cuenta ?cuentos|t[ií]teres|marioneta|beb[eé]s?\b|bebeteca|para niñ|peques|en familia|familiar|pajes reales|cartero real|ratoncito|tertulia en ingl[eé]s \(infantil\)|juvenil/i;
+const INF_FUERTE=/infantil|ludoteca|cuentacuento|cuenta ?cuentos|t[ií]teres|marioneta|beb[eé]s?\b|bebeteca|para niñ|peques/i;
+const esInfantil=it=>INF_FUERTE.test(it.t)||(it.g.includes("ninos")&&INFANTIL.test(it.t));
+/* novedades: lo que no estaba en tu visita de otro día */
+let NUEVO=new Set(),DESDE="";
+function novedades(){
+  const K="mg-visto",ids=DATA.filter(it=>!it.ficha).map(it=>it.id),hoy=iso(today());
+  let v=null;try{v=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
+  if(!v||!Array.isArray(v.ids)){v={date:hoy,ids,prev:null,desde:""}}
+  else if(v.date!==hoy){v={date:hoy,ids,prev:v.ids,desde:v.date}}
+  else{const set=new Set(v.ids);ids.forEach(i=>set.has(i)||v.ids.push(i))}
+  if(v.prev){const p=new Set(v.prev);NUEVO=new Set(ids.filter(i=>!p.has(i)));DESDE=v.desde}
+  try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}
+}
 function filtered(){
   const ds=dayRange(),t=iso(today()),q=norm(S.q.trim());
   const mios=S.cat==="fav"||S.cat==="done",l=lista(); /* en «mis planes» no se ocultan los pasados ni los de pago */
@@ -643,6 +660,7 @@ function filtered(){
     if(!mios&&S.free&&!sinGratis(S.cat)&&(it.pr==="pago"||it.pr==="consulta"))return false;
     if(S.zona==="@cap"){if(it.mun!=="Madrid")return false}else if(S.zona==="@com"){if(it.mun==="Madrid")return false}else if(S.zona&&it.z!==S.zona)return false;
     if(S.tags.some(g=>!it.g.includes(g)))return false;
+    if(S.adult&&esInfantil(it))return false;
     if(ds&&!openOn(it,ds))return false;
     if(S.day==="ahora"&&!S.date&&nowState(it).k!=="open")return false;
     if(S.hora&&!enHora(it,ds))return false;
@@ -711,7 +729,7 @@ function card(it){
   </div>
   <button class="fav" data-fav="${esc(it.id)}" aria-pressed="${fav}" aria-label="${fav?"Quitar de guardados":"Guardar"}"><svg viewBox="0 0 24 24" fill="${fav?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${STAR}</svg></button>
   <button class="shr" data-share="${esc(it.id)}" aria-label="Compartir">${svgI(SHR)}</button>
-  ${S.done.includes(it.id)?`<span class="donetag">✓ Hecho</span>`:""}
+  ${S.done.includes(it.id)?`<span class="donetag">✓ Hecho</span>`:NUEVO.has(it.id)?`<span class="donetag nuevo">Nuevo</span>`:""}
 </article>`;
 }
 
@@ -724,12 +742,13 @@ function render(){
   const cur=S.cat,curList=S.list;S.list="";
   $("cats").innerHTML=(DATA.length?cats():CATS).map(([v,l])=>{S.cat=v;const n=agrupar(filtered()).length;return`<button class="nitem" data-cat="${v}" aria-pressed="${cur===v}" style="--c:${COL[v]||"#d9a441"}"><i>${svgI(CATI[v]||ALL)}</i><span>${esc(l.replace("★ ",""))}</span><em>${n}</em></button>`}).join("");
   S.cat=cur;S.list=curList;$("catname").textContent=CATS.find(c=>c[0]===cur)[1].replace("★ ","");
-  $("lists").innerHTML=LISTAS.map(([v,n])=>pill(v,n,S.list===v,"data-list")).join("");
+  {const pl=S.list;S.list="nuevo";const nn=NUEVO.size?agrupar(filtered()).length:0;S.list=pl;
+  $("lists").innerHTML=LISTAS.filter(l=>l[0]!=="nuevo"||nn).map(([v,n])=>pill(v,v==="nuevo"?n+" ("+nn+")":n,S.list===v,"data-list")).join("")}
   $("days").innerHTML=`<button class="pill near" data-near="1" aria-pressed="${near}">◎ Cerca de mí</button>`+DAYS.map(([v,l])=>pill(v,l,!S.date&&S.day===v,"data-day")).join("")+(S.date?pill("date",fmt(S.date),true,"data-day"):"");
   $("tagbox").innerHTML=TAGS.map(([v,l])=>pill(v,l,S.tags.includes(v),"data-tag")).join("");
   $("horabox").innerHTML=Object.entries(HORAS).map(([v,h])=>pill(v,h[2],S.hora===v,"data-hora")).join("");
-  $("onlyfree").checked=S.free;$("student").checked=S.student;$("zona").value=S.zona;$("fecha").value=S.date;
-  const nf=S.tags.length+(S.zona?1:0)+(S.free?0:1)+(S.date?1:0)+(S.student?1:0)+(S.hora?1:0);
+  $("onlyfree").checked=S.free;$("student").checked=S.student;$("adult").checked=S.adult;$("zona").value=S.zona;$("fecha").value=S.date;
+  const nf=S.tags.length+(S.zona?1:0)+(S.free?0:1)+(S.date?1:0)+(S.student?1:0)+(S.hora?1:0)+(S.adult?1:0);
   $("nf").hidden=!nf;$("nf").textContent=nf;
   if(DATA.length&&S.cat==="navidad"&&!hayNavidad())S.cat="todo";
   let r=filtered();
@@ -749,7 +768,7 @@ function render(){
   const nota=lista()?lista()[3]():S.free&&sinGratis(S.cat)?"Aquí no hay planes gratis: te enseño los de pago.":"";
   $("listnote").textContent=nota;$("listnote").hidden=!nota;
   if(aviso)$("sub").textContent=aviso;else if(near)$("sub").textContent="Del más cercano al más lejano (en línea recta)";
-  const key=JSON.stringify([near,S.list,S.hora,S.cat,S.day,S.date,S.q,S.tags,S.zona,S.free,S.hits]);
+  const key=JSON.stringify([near,S.list,S.hora,S.adult,S.cat,S.day,S.date,S.q,S.tags,S.zona,S.free,S.hits]);
   if(key!==lastKey){lastKey=key;limit=30}
   $("list").innerHTML=isMap?"":r.length?r.slice(0,limit).map(card).join("")+(r.length>limit?`<button class="moreb" id="vermas">Ver más (${r.length-limit} restantes)</button>`:""):`<div class="empty">No hay planes con estos filtros. Prueba a quitar alguna característica o a cambiar de día.<br><button class="linkbtn" data-reset="1">Quitar filtros</button></div>`;
   pintaHoy();
@@ -819,7 +838,7 @@ document.addEventListener("click",e=>{
   else if(b.id==="otras"){SEED++;pintaHoy();$("picks").scrollLeft=0}
   else if(b.dataset.tag){const g=b.dataset.tag;S.tags=S.tags.includes(g)?S.tags.filter(x=>x!==g):[...S.tags,g];render()}
   else if(b.dataset.fav){const id=b.dataset.fav;S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];render()}
-  else if(b.dataset.reset||b.id==="reset"){Object.assign(S,{cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,list:"",hora:"",hits:[]});$("q").value="";$("askout").textContent="";render()}
+  else if(b.dataset.reset||b.id==="reset"){Object.assign(S,{cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,list:"",hora:"",adult:false,hits:[]});$("q").value="";$("askout").textContent="";render()}
 });
 const drawer=o=>{document.body.classList.toggle("open",o);$("catbtn").setAttribute("aria-expanded",o)};
 $("catbtn").addEventListener("click",()=>{drawer(true);$("dclose").focus()});
@@ -830,14 +849,16 @@ $("morebtn").addEventListener("click",()=>{const m=$("more"),o=m.hidden;m.hidden
 $("q").addEventListener("input",e=>{S.q=e.target.value;render()});
 $("onlyfree").addEventListener("change",e=>{S.free=e.target.checked;render()});
 $("student").addEventListener("change",e=>{S.student=e.target.checked;render()});
+$("adult").addEventListener("change",e=>{S.adult=e.target.checked;render()});
 $("zona").addEventListener("change",e=>{S.zona=e.target.value;render()});
 $("fecha").addEventListener("change",e=>{S.date=e.target.value;render()});
 $("list").innerHTML='<div class="empty">Cargando planes…</div>';
 fetch("data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
   DATA=Array.isArray(j.items)?j.items:[];REF=Array.isArray(j.ref)?j.ref:[];META=j;
   const f=s=>{if(!s)return"";const t=new Date(s+"T12:00");return t.getDate()+" de "+["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][t.getMonth()]+" de "+t.getFullYear()};
-  $("meta").textContent="Datos revisados el "+f(j.updated)+(j.until?" · eventos hasta el "+f(j.until).replace(/ de \d{4}$/,""):"");
+  $("meta").textContent=(navigator.onLine?"":"Sin conexión: usando la última copia guardada · ")+"Datos revisados el "+f(j.updated)+(j.until?" · eventos hasta el "+f(j.until).replace(/ de \d{4}$/,""):"");
   if(j.sources&&j.sources.length)$("autosrc").textContent=j.sources.join(", ")+" (se actualizan cada noche); ";
+  novedades();
   render();
   const h=location.hash.match(/^#plan=(.+)$/);
   if(h){const id=decodeURIComponent(h[1]);if(DATA.some(d=>d.id===id))openDetail(id);else{aviso="El plan que te han enviado ya no está disponible.";render();$("title").scrollIntoView({block:"start"})}history.replaceState(null,"",location.pathname)}
@@ -878,7 +899,7 @@ $("wxgo").addEventListener("click",async()=>{
 /* ---------- ficha de detalle ---------- */
 let openId=null,lastFocus=null;
 /* Configura aquí cómo te llegan los avisos de error (ver README) */
-const CFG={repo:"",email:""};
+const CFG={repo:"Ivantrev/madrid-gratis",email:""};
 function reportLink(it){
   const title="Error en «"+it.t+"» ("+it.id+")",body="Qué está mal:\n\n\n---\nPlan: "+it.t+"\nId: "+it.id+"\nDatos del "+(META.updated||"");
   if(/^[\w.-]+\/[\w.-]+$/.test(CFG.repo))return"https://github.com/"+CFG.repo+"/issues/new?title="+encodeURIComponent(title)+"&body="+encodeURIComponent(body);
