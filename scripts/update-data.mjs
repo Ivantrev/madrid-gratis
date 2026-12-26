@@ -193,7 +193,7 @@ if (auto.length > MAX_AUTO) { report.push(`Recortados ${auto.length - MAX_AUTO} 
 const base = [...curated.items, ...fichas];
 const ids = new Set(base.map(i => i.id));
 const items = [...base, ...auto.filter(i => !ids.has(i.id))];
-const until = items.filter(i => i.k === "evento").flatMap(i => i.d).sort().pop() || addDays(today, DAYS_AHEAD);
+const until = items.filter(i => i.k === "evento" && i.auto).flatMap(i => i.d).sort().pop() || addDays(today, DAYS_AHEAD);
 const strip = o => JSON.parse(JSON.stringify(o)); // quita los undefined
 await writeFile("data.json", JSON.stringify(strip({ updated: today, until, sources, ref: curated.ref, items })).replace(/\},\{"id"/g, '},\n{"id"'));
 console.log(report.join("\n") + `\nTotal: ${items.length} planes (${auto.length} automáticos)`);

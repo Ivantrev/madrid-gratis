@@ -582,6 +582,7 @@ function propuestas(ds,n){
     if(rain&&it.g.includes("aire")&&!it.g.includes("cubierto"))return null;
     let p=interes(it)*1.5+(!it.auto&&!it.ficha?2:0)+azar(it.id)*5-(v.h?0:2);
     if(rain&&it.g.includes("cubierto"))p+=1;if(!rain&&dia&&it.g.includes("aire"))p+=1;
+    if(it.k==="evento"&&it.d.length<=3&&!it.auto)p+=4; /* citas puntuales (conciertos, fiestas) por delante */
     if(pos)p-=Math.min(4,km(it)/3);
     return{it,v,p}}).filter(Boolean).sort((a,b)=>b.p-a.p);
   const out=[],kinds={},vistas=new Set();
