@@ -239,11 +239,24 @@ html{scroll-padding-top:130px}
 .otras{display:grid;gap:6px}
 .otras button{display:grid;gap:2px;min-height:44px;padding:9px 13px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .otras span{color:var(--mut);font-size:13px}
+.top{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:6px;height:56px;padding:0 14px 0 6px;background:var(--night);color:#fff}
+.top .catbtn{justify-content:center;width:44px;height:44px;max-width:none;padding:0;background:transparent}
+.top .catbtn svg{width:24px;height:24px}
+.top .brand{font-family:var(--serif);font-size:23px;line-height:1;white-space:nowrap}.top .brand em{color:var(--gold)}
+.topcat{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:#e9e3f5}
+.bar{top:56px}
+#title{scroll-margin-top:200px}
+@media (min-width:920px){.top{display:none}.bar{top:0}#title{scroll-margin-top:140px}}
 </style>
 </head>
 <body>
 
 <div class="page">
+<div class="top">
+  <button class="catbtn" id="catbtn" aria-controls="drawer" aria-expanded="false" aria-label="Abrir el menú de categorías"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <span class="brand">Madrid <em>gratis</em></span>
+  <span class="topcat" id="catname">Todo</span>
+</div>
 <header class="hero">
   <div class="wrap">
     <div class="over" id="today"></div>
@@ -279,7 +292,6 @@ html{scroll-padding-top:130px}
 <nav class="bar" aria-label="Filtros">
   <div class="wrap">
     <div class="search">
-      <button class="catbtn" id="catbtn" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h11M4 18h16"/></svg><span id="catname">Todo</span></button>
       <input id="q" type="search" placeholder="Busca: jazz, belén…" aria-label="Buscar">
       <button class="tbtn" id="morebtn" aria-expanded="false" aria-controls="more">Filtros<span class="n" id="nf" hidden></span></button>
     </div>
@@ -510,6 +522,8 @@ function agrupar(r){
 }
 function hermanos(it){const k=clave(it),t=iso(today());return DATA.filter(x=>x.id!==it.id&&clave(x)===k&&(x.k!=="evento"||x.d.some(d=>d>=t))&&!(x.to&&x.to<t)).sort((a,b)=>(nextDate(a)||"9").localeCompare(nextDate(b)||"9")||a.w.localeCompare(b.w))}
 function otros(it){const h=GRUPOS[it.id];if(!h)return"";const sedes=new Set([it,...h].map(x=>x.w)).size;return sedes>1?"En "+sedes+" sedes":(h.length+1)+" sesiones"}
+/* si en una categoría no hay nada gratis (p. ej. atracciones), se enseñan las de pago aunque esté marcado «solo gratis» */
+const sinGratis=c=>{const t=iso(today()),v=DATA.filter(it=>it.k===c&&!(it.to&&it.to<t)&&(it.k!=="evento"||it.d.some(x=>x>=t)));return v.length>0&&v.every(it=>it.pr==="pago"||it.pr==="consulta")};
 function filtered(){
   const ds=dayRange(),t=iso(today()),q=norm(S.q.trim());
   const mios=S.cat==="fav"||S.cat==="done",l=lista(); /* en «mis planes» no se ocultan los pasados ni los de pago */
@@ -521,7 +535,7 @@ function filtered(){
     else if(S.cat==="done"){if(!S.done.includes(it.id))return false}
     else if(S.cat==="navidad"){if(!it.c.includes("navidad"))return false}
     else if(S.cat!=="todo"&&it.k!==S.cat)return false;
-    if(!mios&&S.free&&(it.pr==="pago"||it.pr==="consulta"))return false;
+    if(!mios&&S.free&&!sinGratis(S.cat)&&(it.pr==="pago"||it.pr==="consulta"))return false;
     if(S.zona==="@cap"){if(it.mun!=="Madrid")return false}else if(S.zona==="@com"){if(it.mun==="Madrid")return false}else if(S.zona&&it.z!==S.zona)return false;
     if(S.tags.some(g=>!it.g.includes(g)))return false;
     if(ds&&!openOn(it,ds))return false;
@@ -627,7 +641,8 @@ function render(){
   $("v-lista").setAttribute("aria-pressed",!isMap);$("v-mapa").setAttribute("aria-pressed",isMap);
   $("list").hidden=isMap;$("mapview").hidden=!isMap;
   if(isMap)drawMap(todos);
-  $("listnote").textContent=lista()?lista()[3]():"";$("listnote").hidden=!lista();
+  const nota=lista()?lista()[3]():S.free&&sinGratis(S.cat)?"Aquí no hay planes gratis: te enseño los de pago.":"";
+  $("listnote").textContent=nota;$("listnote").hidden=!nota;
   if(aviso)$("sub").textContent=aviso;else if(near)$("sub").textContent="Del más cercano al más lejano (en línea recta)";
   const key=JSON.stringify([near,S.list,S.hora,S.cat,S.day,S.date,S.q,S.tags,S.zona,S.free,S.hits]);
   if(key!==lastKey){lastKey=key;limit=30}
