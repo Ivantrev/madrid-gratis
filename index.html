@@ -123,11 +123,13 @@ main .wrap{padding-top:30px;padding-bottom:110px}
 .pin.sel{transform:scale(1.3)}
 .clu{background:#1d1b17}
 .zb{z-index:1000;position:absolute;right:10px;top:10px;display:grid;gap:6px;justify-items:end}
+.zbus{z-index:1000;position:absolute;left:10px;top:10px;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px -8px rgb(0 0 0/.55)}
+.zbus:disabled{opacity:.75;cursor:default}
 .zb button{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer;box-shadow:0 4px 12px -6px rgb(0 0 0/.4)}
 .zb button.txt{width:auto;padding:0 14px;font-size:12px;font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin:12px 0 4px}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-#mappanel{margin-top:22px}
+#mappanel{margin-top:22px;scroll-margin-top:40px}
 #mappanel .ph{font-family:var(--serif);font-size:26px;border-bottom:1px solid var(--ink);padding-bottom:8px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:12px}
 footer .wrap{padding-top:22px;padding-bottom:100px}
@@ -383,10 +385,11 @@ html{scroll-padding-top:130px}
     <div id="mapview" hidden>
       <div class="mapbox">
         <div id="map" role="region" aria-label="Mapa de Madrid con los planes filtrados"></div>
+        <button id="zbus" class="zbus" data-zona="buscar">Buscar en esta zona</button>
         <div class="zb"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button class="txt" id="zall">Comunidad</button><button class="txt" id="zcen">Capital</button></div>
       </div>
       <div class="legend"><span><i style="background:#8a1f2d"></i>Eventos</span><span><i style="background:#2f6b4a"></i>Sitios fijos</span><span>Los círculos oscuros agrupan varios planes: tócalos para acercarte</span></div>
-      <div class="small">Toca un punto para ver qué hay. El mapa necesita conexión a internet.</div>
+      <div class="small">Toca un punto para ver qué hay, o mueve el mapa y pulsa «Buscar en esta zona» para ver la lista de lo que se ve. El mapa necesita conexión a internet.</div>
       <div id="mappanel" aria-live="polite"></div>
     </div>
   </div>
@@ -421,7 +424,7 @@ const DIA=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"]
 function iso(t){return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
 let DATA=[],REF=[],META={};
 /* ---------- estado ---------- */
-const S={view:"lista",student:false,cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,fav:[],done:[],list:"",hora:"",adult:false,hits:[]};
+const S={view:"lista",student:false,cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,fav:[],done:[],list:"",hora:"",adult:false,hits:[],area:null};
 const LS="mg-v1";
 try{const s=JSON.parse(localStorage.getItem(LS)||"{}");for(const k of["cat","tags","zona","free","fav","done","student","adult"])if(s[k]!==undefined)S[k]=s[k]}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify({cat:S.cat,tags:S.tags,zona:S.zona,free:S.free,fav:S.fav,done:S.done,student:S.student,adult:S.adult}))}catch(e){}}
@@ -485,6 +488,8 @@ function whenText(it){
 }
 function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 
+/* zona del mapa elegida con «Buscar en esta zona»: [sur, oeste, norte, este] */
+const enArea=(it,a)=>!!it.ll&&it.ll[0]>=a[0]&&it.ll[0]<=a[2]&&it.ll[1]>=a[1]&&it.ll[1]<=a[3];
 let pos=null,near=false,me=null,aviso="";
 const km=it=>{if(!pos||!it.ll)return Infinity;const r=Math.PI/180,a=Math.sin((it.ll[0]-pos[0])*r/2)**2+Math.cos(pos[0]*r)*Math.cos(it.ll[0]*r)*Math.sin((it.ll[1]-pos[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(a))};
 const distText=it=>{const d=km(it);if(!near||!isFinite(d))return"";return d<1?"a "+Math.max(50,Math.round(d*20)*50)+" m":"a "+d.toFixed(d<10?1:0).replace(".",",")+" km"};
@@ -495,7 +500,7 @@ function toggleNear(){
   if(near){near=false;render();return}
   if(!navigator.geolocation){aviso="Este navegador no permite saber dónde estás.";render();return}
   aviso="Buscando tu ubicación…";render();
-  navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];near=true;aviso="";render();if(lmap&&S.view==="mapa")lmap.setView(pos,15)},
+  navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];near=true;S.area=null;aviso="";render();if(lmap&&S.view==="mapa")lmap.setView(pos,15)},
     e=>{aviso=e.code===1?"No tengo permiso para usar tu ubicación. Puedes activarlo en los ajustes del navegador.":"No he podido saber dónde estás. Inténtalo de nuevo.";render()},
     {timeout:10000,maximumAge:300000});
 }
@@ -619,7 +624,7 @@ function cuandoPick(x,ds){
 }
 let HOY={ds:"",lista:[]};
 function pintaHoy(){
-  const ver=DATA.length&&S.cat==="todo"&&!S.list&&!S.q&&!S.hits.length&&S.day==="any"&&!S.date&&!S.hora&&!S.tags.length&&S.view==="lista";
+  const ver=DATA.length&&S.cat==="todo"&&!S.list&&!S.q&&!S.hits.length&&S.day==="any"&&!S.date&&!S.hora&&!S.tags.length&&!S.area&&S.view==="lista";
   $("hoy").hidden=!ver;if(!ver)return;
   let ds=iso(today()),r=propuestas(ds,6);
   if(r.out.length<3||hm()>="21:30"){ds=iso(add(today(),1));r=propuestas(ds,6)}
@@ -669,9 +674,11 @@ function novedades(){
 }
 const SUELTO=it=>it.k==="fuente"||it.local; /* fuentes, bares y discotecas de OpenStreetMap */
 function filtered(){
-  const ds=dayRange(),t=iso(today()),q=norm(S.q.trim());
+  const ds=dayRange(),t=iso(today()),q=busca(),a=S.area;
   const mios=S.cat==="fav"||S.cat==="done",l=lista(); /* en «mis planes» no se ocultan los pasados ni los de pago */
   const r=DATA.filter(it=>{
+    if(q&&!q.has(it))return false;
+    if(a&&!enArea(it,a))return false;
     if(SUELTO(it)&&!mios&&S.cat!==it.k)return false; /* son miles: solo salen en su categoría */
     if(!mios&&it.k==="evento"&&!it.d.some(x=>x>=t))return false;
     if(!mios&&it.to&&it.to<t)return false;
@@ -687,24 +694,129 @@ function filtered(){
     if(ds&&!openOn(it,ds))return false;
     if(S.day==="ahora"&&!S.date&&nowState(it).k!=="open")return false;
     if(S.hora&&!enHora(it,ds))return false;
-    if(q&&!norm([it.t,it.h,it.w,it.z,it.n||"",...(it.ver||[]).map(v=>v.t)].join(" ")).includes(q))return false;
     return true;
   });
-  if(S.cat==="fuente")return r; /* ya vienen ordenadas por nombre */
+  const nq=(a,b)=>q?q.get(b)-q.get(a):0; /* al buscar, lo más parecido primero */
+  if(S.cat==="fuente")return q?r.sort(nq):r; /* ya vienen ordenadas por nombre */
   if(S.cat==="bar"||S.cat==="disco"){ /* primero los planes puestos a mano y luego los que traen más datos; el resto ya viene por nombre */
     const v=it=>(it.local?0:4)+(it.sinh?0:2)+(it.web?1:0);
-    return r.sort((a,b)=>v(b)-v(a));
+    return r.sort((a,b)=>nq(a,b)||v(b)-v(a));
   }
   const nd=new Map(r.map(it=>[it,nextDate(it)||"9"])); /* una vez por plan, no en cada comparación */
   return r.sort((a,b)=>{
     const ha=S.hits.indexOf(a.id),hb=S.hits.indexOf(b.id);
     if(ha!==hb)return(ha<0?99:ha)-(hb<0?99:hb);
+    if(nq(a,b))return nq(a,b);
     const g=x=>["evento","expo","escena"].includes(x.k)?0:1;
     if(g(a)!==g(b))return g(a)-g(b);
     return nd.get(a).localeCompare(nd.get(b))||interes(b)-interes(a)||a.t.localeCompare(b.t);
   });
 }
 
+/* ---------- buscador ----------
+ Todas las palabras tienen que encajar, en cualquier orden y sitio de la ficha. Cada una vale también por su plural, por lo que
+ empieza igual («expo») y por sus parecidas de SIN; si no aparece en ningún plan, se prueba con la más próxima, por si es una errata. */
+/* aquí se añaden palabras parecidas: quien busca la de la izquierda encuentra también las de la derecha (en singular y sin tildes) */
+const SIN={
+ concierto:"musica recital jam coro coral gospel orquesta banda",musica:"concierto recital jam coro coral gospel orquesta banda villancico",jazz:"jam swing blues",coro:"coral villancico gospel",
+ cine:"pelicula cortometraje documental proyeccion",pelicula:"cine cineforum cineclub cortometraje proyeccion",teatro:"titere marioneta comedia monologo dramaturgia",monologo:"humor comedia comico",humor:"monologo comedia comico payaso",
+ magia:"ilusionismo",titere:"marioneta guinol",marioneta:"titere guinol",baile:"danza flamenco swing tango",danza:"baile flamenco ballet",bailar:"baile danza swing discoteca",
+ exposicion:"muestra galeria",muestra:"exposicion",charla:"conferencia tertulia coloquio debate",conferencia:"charla coloquio debate",curso:"taller",clase:"taller",manualidad:"taller artesania",poesia:"poema poeta",libro:"lectura biblioteca",
+ belen:"nacimiento",nacimiento:"belen",navidad:"navideno belen villancico",cabalgata:"desfile",nochevieja:"preuvas uva campanada",campanada:"preuvas uva",
+ nino:"infantil familiar familia ludoteca cuentacuentos titere",infantil:"nino familiar familia ludoteca cuentacuentos titere",peque:"nino infantil familiar",bebe:"infantil bebeteca",familia:"nino infantil familiar",
+ senderismo:"ruta senda excursion",excursion:"ruta senda pueblo",caminata:"ruta senda paseo",caminar:"ruta senda paseo",andar:"ruta senda paseo",senda:"ruta",ruta:"senda",escapada:"pueblo ruta",
+ parque:"jardin",jardin:"parque",vista:"mirador",panoramica:"mirador",atardecer:"mirador",picnic:"merendero",merendero:"picnic",barbacoa:"picnic merendero",merienda:"picnic merendero",merendar:"picnic merendero",
+ patinar:"patinaje patin hielo skatepark",patinaje:"patin hielo skatepark",patin:"patinaje hielo skatepark",skate:"skatepark patin",mercadillo:"mercado rastro feria",
+ cerveza:"bar",cerveceria:"bar",copa:"bar discoteca",pub:"bar",tapa:"bar",fiesta:"discoteca",idioma:"intercambio ingles",ingles:"idioma"};
+const VACIAS=new Set("a al con de del e el en la las lo los o para por que un una unos unas y".split(" ")),RUIDO=new Set("gratis gratuito gratuita plan planes".split(" "));
+const palabras=s=>norm(String(s||"")).match(/[a-z0-9]+/g)||[];
+const plurales=x=>[x,x+"s",x+"es",...(x.endsWith("z")?[x.slice(0,-1)+"ces"]:[])];
+const singulares=x=>[x,...(x.endsWith("ces")?[x.slice(0,-3)+"z"]:[]),...(x.length>4&&x.endsWith("es")?[x.slice(0,-2)]:[]),...(x.length>3&&x.endsWith("s")?[x.slice(0,-1)]:[])];
+/* cómo suena: belen = velen, jazz = jass */
+const suena=x=>x.replace(/h/g,"").replace(/v/g,"b").replace(/qu(?=[ei])|k/g,"c").replace(/c(?=[ei])|z/g,"s").replace(/ll/g,"y").replace(/(.)\1+/g,"$1");
+/* letras de diferencia (cambiar, quitar, añadir o intercambiar dos seguidas) */
+function letras(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return 9;
+  let p2=null,p=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){
+    const f=[i];let m=i;
+    for(let j=1;j<=b.length;j++){
+      let v=Math.min(p[j]+1,f[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(p2&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);
+      f.push(v);if(v<m)m=v;
+    }
+    if(m>max)return 9;p2=p;p=f;
+  }
+  return p[b.length];
+}
+let IDX=null; /* palabra → {m: plan → peso, n: planes normales, l: fuentes, bares y discotecas} */
+function indexa(){
+  if(IDX&&IDX.de===DATA)return;
+  const m=new Map();
+  DATA.forEach(it=>{
+    const s=SUELTO(it),mete=(txt,peso)=>palabras(txt).forEach(w=>{
+      let e=m.get(w);if(!e)m.set(w,e={m:new Map(),n:0,l:0});
+      const v=e.m.get(it);if(v===undefined)s?e.l++:e.n++;if(!(v>=peso))e.m.set(it,peso)});
+    mete(it.t,3);mete(KIND[it.k],2);mete(it.w+" "+it.z+" "+(it.mun||""),2);(it.ver||[]).forEach(v=>mete(v.t,2));
+    if(!s){mete(it.h+" "+(it.n||"")+" "+it.c.join(" "),1);mete(it.g.map(g=>TAGN[g]).join(" "),1)} /* sus notas son todas iguales */
+  });
+  IDX={de:DATA,m};
+}
+/* la palabra más parecida: antes la que suena igual, luego la de menos letras de diferencia y, si empatan, la más repetida */
+function errata(t,cual,min){
+  if(t.length<4||/\d/.test(t))return"";
+  const max=t.length>7?2:1,st=suena(t);let mejor="",d0=9,n0=0;
+  const mira=(w,n)=>{
+    if(n<min||w.length<3)return;
+    let d=suena(w)===st?.5:letras(t,w,max);
+    if(d===1&&t.length===4&&w.length===4&&[...t].sort().join()!==[...w].sort().join())return; /* en palabras cortas, cambiar una letra da otra palabra */
+    if(d<=max&&(d<d0||d===d0&&n>n0)){mejor=w;d0=d;n0=n}
+  };
+  IDX.m.forEach((e,w)=>mira(w,e[cual]));if(cual==="n")for(const w in SIN)mira(w,min);
+  return mejor;
+}
+function encaja(t,ultima){ /* planes que tienen la palabra t → peso */
+  const out=new Map(),suma=(w,f)=>{const e=IDX.m.get(w);if(e)e.m.forEach((p,it)=>{if(!(out.get(it)>=p*f))out.set(it,p*f)})};
+  const una=t=>{
+    const sg=singulares(t),ex=new Set(sg.flatMap(plurales));ex.forEach(w=>suma(w,1));
+    /* «bar» no es «barrio»; pero, si aún se está escribiendo, «mus» sí es «museo» */
+    if(t.length>3||!out.size||ultima&&t.length<3)IDX.m.forEach((e,w)=>{if(w.length>t.length&&w.startsWith(t)&&!ex.has(w))suma(w,.85)});
+    sg.forEach(x=>{if(Object.hasOwn(SIN,x))SIN[x].split(" ").flatMap(plurales).forEach(w=>suma(w,.6))});
+  };
+  una(t);
+  const hay={n:false,l:false},fix={n:"",l:""};for(const it of out.keys())hay[SUELTO(it)?"l":"n"]=true;
+  if(!hay.n)fix.n=errata(t,"n",hay.l?5:1);
+  if(!hay.n&&!hay.l)fix.l=errata(t,"l",1);
+  if(fix.n||fix.l){
+    const antes=new Map(out);
+    for(const c of["n","l"])if(fix[c]){out.clear();una(fix[c]);out.forEach((p,it)=>{if((SUELTO(it)?"l":"n")===c)antes.set(it,p)})}
+    return{m:antes,fix};
+  }
+  return{m:out,fix};
+}
+/* la palabra como se escribe en las fichas, con sus tildes */
+function conTilde(w){
+  const e=IDX.m.get(w);if(e)for(const it of e.m.keys()){const x=[it.t,it.w,it.n].join(" ").split(/[^\p{L}\p{N}]+/u).find(x=>norm(x)===w);if(x&&x!==x.toUpperCase())return x.toLowerCase()}
+  return w;
+}
+let BUSCA={q:"",de:null,r:null,fix:[]};
+/* null si no hay nada que buscar; si no, plan → nivel (3: la frase tal cual en el título o el sitio; 2: todo en el título o el sitio; 1 y 0: menos directo) */
+function busca(){
+  const q=palabras(S.q).join(" ");
+  if(BUSCA.q===q&&BUSCA.de===DATA)return BUSCA.r;
+  const b=BUSCA={q,de:DATA,r:null,fix:[]};
+  const todas=q.split(" ").filter(t=>t&&!RUIDO.has(t)),utiles=todas.filter(t=>!VACIAS.has(t)&&(t.length>1||/\d/.test(t))),ts=[...new Set(utiles.length?utiles:todas)];
+  if(!ts.length)return null;
+  indexa();
+  let r=null;
+  ts.forEach((t,i)=>{
+    const e=encaja(t,i===ts.length-1);if(e.fix.n||e.fix.l)b.fix.push({t,...e.fix});
+    if(!r){r=e.m;return}
+    const x=new Map();r.forEach((p,it)=>{const v=e.m.get(it);if(v!==undefined)x.set(it,p+v)});r=x;
+  });
+  r.forEach((p,it)=>{const n=p/ts.length;r.set(it,palabras(it.t+" "+it.w).join(" ").includes(q)?3:n>=2?2:n>=1.2?1:0)});
+  return b.r=r;
+}
 const PR={gratis:["Gratis",""],estudiantes:["Gratis con carné · franja gratis","st"],franja:["Gratis en su franja",""],pago:["De pago","pay"],consulta:["Consulta el precio","pay"],consumicion:["Entrada libre · con consumición","st"]};
 const TAGN=Object.fromEntries(TAGS);
 function badge(it){
@@ -771,14 +883,15 @@ function pill(v,l,on,attr,ic){return `<button class="pill" ${attr}="${esc(v)}" a
 const CATI={evento:ICO.evento,navidad:ICO.navidad,parque:ICO.parque,museo:ICO.museo,mirador:ICO.mirador,picnic:ICO.picnic,skate:ICO.skate,fuente:ICO.fuente,mercado:ICO.mercado,ruta:ICO.ruta,pueblo:ICO.pueblo,expo:ICO.expo,escena:ICO.escena,bar:ICO.bar,disco:ICO.disco,atraccion:ICO.atraccion,fav:STAR,done:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'};
 const DAYS=[["any","Cualquier día"],["ahora","Abierto ahora"],["hoy","Hoy"],["manana","Mañana"],["finde","Este finde"],["semana","Próximos 7 días"]];
 let limit=30,lastKey="";
+const fichas=r=>r.slice(0,limit).map(card).join("")+(r.length>limit?`<button class="moreb" id="vermas">Ver más (${r.length-limit} restantes)</button>`:"");
 function render(){
   const hoy=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});$("today").textContent=hoy;
-  const cur=S.cat,curList=S.list;S.list="";
-  $("cats").innerHTML=(DATA.length?cats():CATS).map(([v,l])=>{S.cat=v;const n=agrupar(filtered()).length;return`<button class="nitem" data-cat="${v}" aria-pressed="${cur===v}" style="--c:${COL[v]||"#d9a441"}"><i>${svgI(CATI[v]||ALL)}</i><span>${esc(l.replace("★ ",""))}</span><em>${n}</em></button>`}).join("");
+  const cur=S.cat,curList=S.list,cuenta={};S.list="";
+  $("cats").innerHTML=(DATA.length?cats():CATS).map(([v,l])=>{S.cat=v;const n=cuenta[v]=agrupar(filtered()).length;return`<button class="nitem" data-cat="${v}" aria-pressed="${cur===v}" style="--c:${COL[v]||"#d9a441"}"><i>${svgI(CATI[v]||ALL)}</i><span>${esc(l.replace("★ ",""))}</span><em>${n}</em></button>`}).join("");
   S.cat=cur;S.list=curList;$("catname").textContent=CATS.find(c=>c[0]===cur)[1].replace("★ ","");
   {const pl=S.list;S.list="nuevo";const nn=NUEVO.size?agrupar(filtered()).length:0;S.list=pl;
   $("lists").innerHTML=LISTAS.filter(l=>l[0]!=="nuevo"||nn).map(([v,n])=>pill(v,v==="nuevo"?n+" ("+nn+")":n,S.list===v,"data-list")).join("")}
-  $("days").innerHTML=`<button class="pill near" data-near="1" aria-pressed="${near}">◎ Cerca de mí</button>`+DAYS.map(([v,l])=>pill(v,l,!S.date&&S.day===v,"data-day")).join("")+(S.date?pill("date",fmt(S.date),true,"data-day"):"");
+  $("days").innerHTML=`<button class="pill near" data-near="1" aria-pressed="${near}">◎ Cerca de mí</button>`+(S.area?`<button class="pill" data-noarea="1" aria-pressed="true" aria-label="Quitar la zona del mapa">Zona del mapa ✕</button>`:"")+DAYS.map(([v,l])=>pill(v,l,!S.date&&S.day===v,"data-day")).join("")+(S.date?pill("date",fmt(S.date),true,"data-day"):"");
   $("tagbox").innerHTML=TAGS.map(([v,l])=>pill(v,l,S.tags.includes(v),"data-tag")).join("");
   $("horabox").innerHTML=Object.entries(HORAS).map(([v,h])=>pill(v,h[2],S.hora===v,"data-hora")).join("");
   $("onlyfree").checked=S.free;$("student").checked=S.student;$("adult").checked=S.adult;$("zona").value=S.zona;$("fecha").value=S.date;
@@ -795,16 +908,21 @@ function render(){
   const ds=dayRange();
   if(S.day==="ahora"&&!S.date){const unk=DATA.filter(it=>(SUELTO(it)?S.cat===it.k:S.cat!=="fuente"&&S.cat!=="disco"&&S.cat!=="bar"||S.cat===it.k)&&nowState(it).k==="unknown"&&(it.k!=="evento"||it.d.includes(iso(today())))).length;$("sub").textContent="Ahora, "+hm()+(unk?" · "+unk+" sitios sin horario confirmado no salen":"")}else
   $("sub").textContent=ds?(ds.length===1?fmt(ds[0]):fmt(ds[0])+" – "+fmt(ds[ds.length-1])):S.cat==="bar"||S.cat==="disco"?"Primero, los que tienen más datos":"Ordenados por fecha";
+  if(!ds&&busca())$("sub").textContent="Primero, lo que más se parece a tu búsqueda";
   const isMap=S.view==="mapa";
   $("v-lista").setAttribute("aria-pressed",!isMap);$("v-mapa").setAttribute("aria-pressed",isMap);
   $("list").hidden=isMap;$("mapview").hidden=!isMap;
-  if(isMap)drawMap(todos);
-  const nota=lista()?lista()[3]():S.cat==="disco"?"El precio de la entrada no consta: míralo en la web de cada sala."+(near?"":" Pulsa «Cerca de mí» para ver las más próximas."):S.cat==="bar"&&!near?"Pulsa «Cerca de mí» o abre el mapa para ver los más próximos.":S.free&&sinGratis(S.cat)?"Aquí no hay planes gratis: te enseño los de pago.":S.cat==="fuente"&&!near?"Pulsa «Cerca de mí» o abre el mapa para ver las más próximas.":"";
-  $("listnote").textContent=nota;$("listnote").hidden=!nota;
-  if(aviso)$("sub").textContent=aviso;else if(near)$("sub").textContent="Del más cercano al más lejano (en línea recta)";
-  const key=JSON.stringify([near,S.list,S.hora,S.adult,S.cat,S.day,S.date,S.q,S.tags,S.zona,S.free,S.hits]);
+  const key=JSON.stringify([near,S.list,S.hora,S.adult,S.cat,S.day,S.date,S.q,S.tags,S.zona,S.free,S.hits,S.area]);
   if(key!==lastKey){lastKey=key;limit=30}
-  $("list").innerHTML=isMap?"":r.length?r.slice(0,limit).map(card).join("")+(r.length>limit?`<button class="moreb" id="vermas">Ver más (${r.length-limit} restantes)</button>`:""):`<div class="empty">No hay planes con estos filtros. Prueba a quitar alguna característica o a cambiar de día.<br><button class="linkbtn" data-reset="1">Quitar filtros</button></div>`;
+  if(isMap){let base=todos;if(S.area){const a=S.area;S.area=null;base=filtered();S.area=a}ZONA={r,g:GRUPOS,sin:base.some(it=>!it.ll)};drawMap(base)} /* el mapa enseña todos los puntos; la zona solo recorta la lista */
+  const nota=lista()?lista()[3]():S.cat==="disco"?"El precio de la entrada no consta: míralo en la web de cada sala."+(near?"":" Pulsa «Cerca de mí» para ver las más próximas."):S.cat==="bar"&&!near?"Pulsa «Cerca de mí» o abre el mapa para ver los más próximos.":S.free&&sinGratis(S.cat)?"Aquí no hay planes gratis: te enseño los de pago.":S.cat==="fuente"&&!near?"Pulsa «Cerca de mí» o abre el mapa para ver las más próximas.":"";
+  const suelta=["bar","disco","fuente"].includes(S.cat),fix=busca()&&r.length?BUSCA.fix.map(f=>[f.t,f[suelta?"l":"n"]]).filter(f=>f[1]):[];
+  const mas=busca()&&S.cat==="todo"&&!S.list?["bar","disco","fuente"].filter(c=>cuenta[c]):[]; /* no salen en «Todo» porque son miles */
+  const notas=[fix.length?"No encuentro "+fix.map(f=>`«${esc(f[0])}»`).join(" ni ")+": te enseño "+fix.map(f=>`«${esc(conTilde(f[1]))}»`).join(" y ")+".":"",esc(nota),
+    mas.length?"También en "+mas.map(c=>`<button class="linkbtn" data-cat="${c}">${esc(CATS.find(x=>x[0]===c)[1])} (${cuenta[c]})</button>`).join(" · "):""].filter(Boolean);
+  $("listnote").innerHTML=notas.join("<br>");$("listnote").hidden=!notas.length;
+  if(aviso)$("sub").textContent=aviso;else if(near)$("sub").textContent="Del más cercano al más lejano (en línea recta)";
+  $("list").innerHTML=isMap?"":r.length?fichas(r):`<div class="empty">No hay planes con estos filtros. Prueba a quitar alguna característica o a cambiar de día.<br><button class="linkbtn" data-reset="1">Quitar filtros</button></div>`;
   pintaHoy();
   save();
   stats();
@@ -820,7 +938,7 @@ function stats(){
 
 /* ---------- mapa (Leaflet + OpenStreetMap) ---------- */
 const CEN=[40.4169,-3.7035],COM=[[39.9,-4.58],[41.17,-3.05]];
-let lmap=null,layer=null,mini=null,sel=null,lastR=[];
+let lmap=null,layer=null,mini=null,sel=null,lastR=[],lastPins="",ZONA={r:[],g:{},sin:false};
 const tiles=m=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
 const pin=(items,on)=>L.divIcon({className:"",iconSize:[26,26],html:`<div class="pin${items.some(i=>i.k==="evento")?" ev":""}${on?" sel":""}" style="width:26px;height:26px">${items.length>1?items.length:""}</div>`});
 function initMap(){
@@ -829,15 +947,28 @@ function initMap(){
   layer=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,
     iconCreateFunction:c=>{const n=c.getAllChildMarkers().reduce((a,m)=>a+m.options.n,0);return L.divIcon({className:"",iconSize:[40,40],html:`<div class="clu" style="width:40px;height:40px">${n}</div>`})}});
   lmap.addLayer(layer);
+  lmap.on("moveend",botonZona);
+}
+const vista=()=>{const b=lmap.getBounds();return[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()]};
+/* si el mapa se ha movido desde la última búsqueda, ofrece buscar; si no, lleva a los resultados */
+function botonZona(){
+  const v=vista(),aqui=!!S.area&&S.area.every((x,i)=>Math.abs(x-v[i])<1e-6),n=ZONA.r.length,b=$("zbus");
+  b.dataset.zona=aqui?"ver":"buscar";b.disabled=aqui&&!n;
+  b.textContent=!aqui?"Buscar en esta zona":n?`Ver ${n} plan${n>1?"es":""} ↓`:"Nada en esta zona";
 }
 function panel(groups){
   const gr=sel&&groups[sel];
-  $("mappanel").innerHTML=gr?`<div class="ph">${gr.items.length>1?gr.items.length+" planes en este sitio":"En este sitio"}</div><div class="list">${gr.items.map(card).join("")}</div>`:(Object.keys(groups).length?"":`<div class="empty">No hay planes con estos filtros.</div>`);
+  const n=ZONA.r.length;GRUPOS=!gr&&S.area?ZONA.g:{};
+  $("mappanel").innerHTML=gr?`${S.area?`<button class="linkbtn" data-zona="lista">← Volver a la lista de la zona (${n})</button>`:""}<div class="ph">${gr.items.length>1?gr.items.length+" planes en este sitio":"En este sitio"}</div><div class="list">${gr.items.map(card).join("")}</div>`
+    :S.area?`<div class="ph">${n?n+(n>1?" planes":" plan")+" en esta zona":"Nada en esta zona"}</div>${n?"":`<div class="empty">Mueve o aleja el mapa y vuelve a buscar${S.q||S.cat!=="todo"||S.tags.length?", o quita algún filtro":""}.</div>`}${ZONA.sin?`<div class="small" style="margin:8px 0 12px">Los planes sin ubicación en el mapa no salen aquí.</div>`:""}<div class="list">${fichas(ZONA.r)}</div>`
+    :(Object.keys(groups).length?"":`<div class="empty">No hay planes con estos filtros.</div>`);
 }
 function drawMap(r){
-  GRUPOS={};lastR=r;initMap();lmap.invalidateSize();
+  lastR=r;initMap();lmap.invalidateSize();
   const groups={};
   r.forEach(it=>{if(!it.ll)return;const key=it.ll.join();(groups[key]=groups[key]||{ll:it.ll,items:[]}).items.push(it)});
+  botonZona();panel(groups);
+  const pins=[sel,near&&pos,r.map(it=>it.id).join()].join("|");if(pins===lastPins)return;lastPins=pins; /* con miles de puntos, no se rehace el mapa si no cambian */
   layer.clearLayers();
   if(me){me.remove();me=null}
   if(near&&pos)me=L.circleMarker(pos,{radius:8,color:"#fff",weight:3,fillColor:"#1a6dff",fillOpacity:1}).addTo(lmap).bindTooltip("Estás aquí");
@@ -846,7 +977,6 @@ function drawMap(r){
     m.on("click",()=>{sel=key;drawMap(lastR);$("mappanel").scrollIntoView({block:"nearest",behavior:"smooth"})});
     return m;
   }));
-  panel(groups);
 }
 $("zin").addEventListener("click",()=>lmap.zoomIn());
 $("zout").addEventListener("click",()=>lmap.zoomOut());
@@ -858,9 +988,13 @@ $("zona").innerHTML='<option value="">Toda la Comunidad</option><option value="@
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.near){toggleNear()}
+  else if(b.dataset.zona==="buscar"){S.area=vista();S.zona="";sel=null;render()}
+  else if(b.dataset.zona==="ver"){sel=null;render();$("mappanel").scrollIntoView({block:"start",behavior:"smooth"})}
+  else if(b.dataset.zona==="lista"){sel=null;render()}
+  else if(b.dataset.noarea){S.area=null;render()}
   else if(b.dataset.share){share(b.dataset.share,b.classList.contains("shr")?{set textContent(x){aviso=x;render()}}:b)}
   else if(b.id==="vermas"){limit+=30;render()}
-  else if(b.dataset.stat){const k=b.dataset.stat;S.list="";S.date="";S.hits=[];if(k==="ahora"){S.day="ahora";S.cat="todo"}else if(k==="semana"){S.day="semana";S.cat="evento"}else{S.day="any";S.cat="todo";S.free=true}render();$("title").scrollIntoView({block:"start"})}
+  else if(b.dataset.stat){const k=b.dataset.stat;S.list="";S.area=null;S.date="";S.hits=[];if(k==="ahora"){S.day="ahora";S.cat="todo"}else if(k==="semana"){S.day="semana";S.cat="evento"}else{S.day="any";S.cat="todo";S.free=true}render();$("title").scrollIntoView({block:"start"})}
   else if(b.dataset.list){const v=b.dataset.list;Object.assign(S,{list:S.list===v?"":v,cat:"todo",day:"any",date:"",hits:[]});render()}
   else if(b.dataset.done){const id=b.dataset.done;S.done=S.done.includes(id)?S.done.filter(x=>x!==id):[...S.done,id];render();if(openId)openDetail(openId,true)}
   else if(b.dataset.cal){calendar(b.dataset.cal,$("calday").value)}
@@ -872,7 +1006,7 @@ document.addEventListener("click",e=>{
   else if(b.id==="otras"){SEED++;pintaHoy();$("picks").scrollLeft=0}
   else if(b.dataset.tag){const g=b.dataset.tag;S.tags=S.tags.includes(g)?S.tags.filter(x=>x!==g):[...S.tags,g];render()}
   else if(b.dataset.fav){const id=b.dataset.fav;S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];render()}
-  else if(b.dataset.reset||b.id==="reset"){Object.assign(S,{cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,list:"",hora:"",adult:false,hits:[]});$("q").value="";$("askout").textContent="";render()}
+  else if(b.dataset.reset||b.id==="reset"){Object.assign(S,{cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,list:"",hora:"",adult:false,hits:[],area:null});$("q").value="";render()}
 });
 const drawer=o=>{document.body.classList.toggle("open",o);$("catbtn").setAttribute("aria-expanded",o)};
 $("catbtn").addEventListener("click",()=>{drawer(true);$("dclose").focus()});
@@ -880,11 +1014,13 @@ $("dclose").addEventListener("click",()=>drawer(false));$("dbg").addEventListene
 document.addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
 $("cats").addEventListener("click",e=>{if(e.target.closest("button")){drawer(false);setTimeout(()=>$("title").scrollIntoView({block:"start"}),0)}});
 $("morebtn").addEventListener("click",()=>{const m=$("more"),o=m.hidden;m.hidden=!o;$("morebtn").setAttribute("aria-expanded",o)});
-$("q").addEventListener("input",e=>{S.q=e.target.value;render()});
+let tq=0;
+$("q").addEventListener("input",e=>{S.q=e.target.value;clearTimeout(tq);tq=setTimeout(render,120)}); /* no en cada letra */
+$("q").addEventListener("focus",()=>{if(DATA.length)setTimeout(indexa,50)});
 $("onlyfree").addEventListener("change",e=>{S.free=e.target.checked;render()});
 $("student").addEventListener("change",e=>{S.student=e.target.checked;render()});
 $("adult").addEventListener("change",e=>{S.adult=e.target.checked;render()});
-$("zona").addEventListener("change",e=>{S.zona=e.target.value;render()});
+$("zona").addEventListener("change",e=>{S.zona=e.target.value;if(S.zona)S.area=null;render()});
 $("fecha").addEventListener("change",e=>{S.date=e.target.value;render()});
 $("list").innerHTML='<div class="empty">Cargando planes…</div>';
 /* fuentes.json: una fila por fuente, [id, lat, lon, 1 si es la capital, sitio cercano] */
