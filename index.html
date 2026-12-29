@@ -274,6 +274,14 @@ html{scroll-padding-top:130px}
 .cerca{display:grid;gap:6px}
 .cerca button{display:grid;gap:2px;min-height:44px;padding:9px 13px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .cerca span{color:var(--mut);font-size:13px}
+.ver{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ver li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14.5px;line-height:1.4}
+.ver i,.vern{width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font:600 13px/26px Inter,sans-serif;text-align:center;font-style:normal}
+.vern{width:20px;height:20px;font-size:11px;line-height:20px;box-shadow:0 0 0 1.5px #fff}
+.verm #minimap{height:270px}
+.ver .sin{background:none;border:1px solid var(--line)}
+.ver a{color:inherit;font-weight:600;text-underline-offset:3px}
+.ver span{display:block;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -467,6 +475,7 @@ function fmt(s){const t=new Date(s+"T12:00");const td=iso(today()),tm=iso(add(to
 function whenText(it){
   {const t=iso(today());if(festivoSinDato(it,t)&&openOn(it,[t]))return"Hoy es festivo: confirma si abre"}
   if(it.ruta)return"Datos de 2018 · confirma antes de ir";
+  if(it.ver)return"Cualquier día";
   if(it.ficha)return it.sinh?"Horario sin confirmar":"Horario habitual · en festivos puede variar";
   if(it.cartel)return"En cartel hasta el "+fmt(it.to).replace(/^\S+ /,"")+" · consulta días y horas";
   if(it.k!=="evento"){const n=nextDate(it),h=it.to?" · hasta el "+fmt(it.to).replace(/^\S+ /,""):"";return(n&&n!==iso(today())?"Abre: "+fmt(n).toLowerCase():(n?"Abierto hoy":""))+h}
@@ -636,6 +645,13 @@ function cercanos(it,ds){
     .forEach(o=>{if(out.length<3&&!kinds[o.x.k]){out.push(o);kinds[o.x.k]=1}});
   return out;
 }
+/* alrededores de un pueblo: rutas, miradores, bares… aunque ese día no conste su horario */
+const ALREDEDOR={museo:[3,1],ruta:[8,3],mirador:[5,2],picnic:[5,1],bar:[1.2,3]}; /* [km, cuántos] */
+function alrededores(it){
+  const t=iso(today()),r=DATA.filter(x=>ALREDEDOR[x.k]&&x.ll&&x.id!==it.id&&!(x.to&&x.to<t)).map(x=>({x,d:distKm(it.ll,x.ll)})).filter(o=>o.d<=ALREDEDOR[o.x.k][0]).sort((a,b)=>(a.x.ficha||0)-(b.x.ficha||0)||a.d-b.d);
+  return Object.keys(ALREDEDOR).flatMap(k=>r.filter(o=>o.x.k===k).slice(0,ALREDEDOR[k][1]));
+}
+const lejos=d=>d<=2?aPie(d):d.toFixed(1).replace(".",",")+" km en línea recta";
 const aPie=d=>{const m=Math.max(1,Math.round(d*1.3/4.8*60));return(d<1?Math.max(50,Math.round(d*20)*50)+" m":d.toFixed(1).replace(".",",")+" km")+" · "+m+" min a pie"};
 const INFANTIL=/infantil|ludoteca|cuentacuento|cuenta ?cuentos|t[ií]teres|marioneta|beb[eé]s?\b|bebeteca|para niñ|peques|en familia|familiar|pajes reales|cartero real|ratoncito|tertulia en ingl[eé]s \(infantil\)|juvenil/i;
 const INF_FUERTE=/infantil|ludoteca|cuentacuento|cuenta ?cuentos|t[ií]teres|marioneta|beb[eé]s?\b|bebeteca|para niñ|peques/i;
@@ -671,7 +687,7 @@ function filtered(){
     if(ds&&!openOn(it,ds))return false;
     if(S.day==="ahora"&&!S.date&&nowState(it).k!=="open")return false;
     if(S.hora&&!enHora(it,ds))return false;
-    if(q&&!norm([it.t,it.h,it.w,it.z,it.n||""].join(" ")).includes(q))return false;
+    if(q&&!norm([it.t,it.h,it.w,it.z,it.n||"",...(it.ver||[]).map(v=>v.t)].join(" ")).includes(q))return false;
     return true;
   });
   if(S.cat==="fuente")return r; /* ya vienen ordenadas por nombre */
@@ -940,6 +956,14 @@ function reportLink(it){
 const MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const longDate=s=>{if(!s)return"";const t=new Date(s+"T12:00");return t.getDate()+" de "+MESL[t.getMonth()]+" de "+t.getFullYear()};
 function miniMap(it){return it.ll?`<div class="mini"><div id="minimap" role="img" aria-label="Ubicación de ${esc(it.t)}"></div></div>`:""}
+/* «Qué ver» de un pueblo: se numeran los sitios que se pueden poner en el mapa */
+const verDe=it=>{let n=0;return it.ver.map(v=>({...v,num:v.ll?++n:0}))};
+function drawVer(it,m){
+  const v=verDe(it).filter(x=>x.ll);
+  v.forEach(x=>L.marker(x.ll,{icon:L.divIcon({className:"",iconSize:[20,20],html:`<div class="vern" style="--c:${COL.pueblo}">${x.num}</div>`}),interactive:false}).addTo(m));
+  const c=v.filter(x=>distKm(it.ll,x.ll)<1.2); /* los de las afueras quedan fuera del encuadre, no del listado */
+  m.invalidateSize();m.fitBounds(L.latLngBounds(c.map(x=>x.ll)),{padding:[18,18],maxZoom:17,animate:false});
+}
 let trazos=null;
 function drawTrack(it,m){
   trazos=trazos||fetch("rutas.json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{trazos=null;return{}});
@@ -949,7 +973,7 @@ function drawMini(it){
   if(mini){mini.remove();mini=null}
   if(!it.ll||!$("minimap"))return;
   mini=L.map("minimap",{center:it.ll,zoom:15,zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false});
-  tiles(mini);L.marker(it.ll,{icon:pin([it],false),interactive:false}).addTo(mini);
+  tiles(mini);if(it.ver)drawVer(it,mini);else L.marker(it.ll,{icon:pin([it],false),interactive:false}).addTo(mini);
   if(it.ruta)drawTrack(it,mini);
   setTimeout(()=>mini&&mini.invalidateSize(),60);
 }
@@ -976,11 +1000,13 @@ function openDetail(id,keep){
    <div class="sec"><h3>Cuándo</h3><p><b>${esc(whenText(it))}</b></p>${fut.length>1?`<div class="days">${fut.slice(0,14).map(x=>`<span>${esc(fmt(x))}</span>`).join("")}${fut.length>14?`<span>y ${fut.length-14} más</span>`:""}</div>`:""}</div>
    <div class="sec"><h3>${it.ruta?"Recorrido":"Horario"}</h3><p>${esc(it.h)}</p></div>
    <div class="sec"><h3>Dónde${distText(it)?" · "+distText(it):""}</h3><p>${esc(it.w)}${it.mun&&it.mun!=="Madrid"&&!it.w.includes(it.mun)?", "+esc(it.mun):""}</p>${it.sinll?`<p>Sin ubicación en el mapa: la agenda oficial no la indica.</p>`:""}</div>
+   ${it.ver?`<div class="sec"><h3>Qué ver</h3><ol class="ver">${verDe(it).map(v=>`<li>${v.num?`<i aria-hidden="true">${v.num}</i>`:`<i class="sin" aria-hidden="true"></i>`}<div><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.ll?v.ll.join(","):v.t+", "+it.mun)}" target="_blank" rel="noopener">${esc(v.t)}</a><span>${esc(v.n)}</span></div></li>`).join("")}</ol></div><div class="verm">${miniMap(it)}</div>`:""}
    ${(h=>h.length?`<div class="sec"><h3>También en</h3><div class="otras">${h.slice(0,12).map(x=>`<button data-go="${esc(x.id)}"><b>${esc(x.w.split(",")[0])}</b><span>${esc(whenText(x))} · ${esc(x.h)}</span></button>`).join("")}${h.length>12?`<span>y ${h.length-12} más</span>`:""}</div></div>`:"")(hermanos(it))}
-   ${(c=>c.length?`<div class="sec"><h3>Para alargar el plan, cerca${calDay&&calDay!==t0?" (el "+esc(fmt(calDay).toLowerCase())+")":""}</h3><div class="cerca">${c.map(o=>`<button data-go="${esc(o.x.id)}" style="--c:${COL[o.x.k]}"><b>${esc(o.x.t)}</b><span>${esc(KIND[o.x.k])} · ${esc(aPie(o.d))}</span></button>`).join("")}</div></div>`:"")(cercanos(it,calDay))}
+   ${(c=>c.length?`<div class="sec"><h3>Para alargar el plan, cerca${calDay&&calDay!==t0?" (el "+esc(fmt(calDay).toLowerCase())+")":""}</h3><div class="cerca">${c.map(o=>`<button data-go="${esc(o.x.id)}" style="--c:${COL[o.x.k]}"><b>${esc(o.x.t)}</b><span>${esc(KIND[o.x.k])} · ${esc(aPie(o.d))}</span></button>`).join("")}</div></div>`:"")(it.ver?[]:cercanos(it,calDay))}
+   ${(c=>c.length?`<div class="sec"><h3>Cerca del pueblo</h3><div class="cerca">${c.map(o=>`<button data-go="${esc(o.x.id)}" style="--c:${COL[o.x.k]}"><b>${esc(o.x.t)}</b><span>${esc(KIND[o.x.k])} · ${esc(lejos(o.d))}</span></button>`).join("")}</div></div>`:"")(it.ver?alrededores(it):[])}
    ${it.tr?`<div class="sec"><h3>Cómo llegar en transporte público</h3><p>${esc(it.tr)}</p></div>`:""}
    ${it.n?`<div class="sec"><h3>Lo que conviene saber</h3><p>${esc(it.n)}</p></div>`:""}
-   ${miniMap(it)}
+   ${it.ver?"":miniMap(it)}
    <div class="chips">${it.g.map(g=>`<span>${esc(TAGN[g])}</span>`).join("")}</div>
    <div class="pacts">${it.sinll===2?"":`<a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a>`}${/^https?:\/\//.test(it.web||"")?`<a href="${esc(it.web)}" target="_blank" rel="noopener">Web del local</a>`:""}<button data-share="${esc(it.id)}">Compartir</button>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">${it.osm?"Ver en OpenStreetMap":"Fuente oficial o noticia"}</a>`:""}</div>
    <div class="mine"><button data-done="${esc(it.id)}" aria-pressed="${S.done.includes(it.id)}">${S.done.includes(it.id)?"✓ Ya lo he hecho":"Marcar como hecho"}</button>${calDay?`<label>Día <input type="date" id="calday" value="${calDay}" min="${t0}"></label><button data-cal="${esc(it.id)}">Añadir al calendario</button>`:""}</div>

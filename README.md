@@ -56,6 +56,7 @@ Si las dejas vacías, el botón no aparece.
 - Los miradores, las zonas de picnic, los skateparks, las fuentes, los bares y las discotecas se descargan de OpenStreetMap. Si el servidor falla, o si llega menos de la mitad que la noche anterior, se conserva lo que había. `data/miradores.json` es solo la copia inicial.
 - Los bares y las discotecas salen con el nombre, la dirección, el horario y la web que tenga OpenStreetMap; si falta el horario, la ficha lo dice. Si un horario no se entiende del todo, no se usa. Se descartan los que no tienen nombre y los locales de sexo.
 - Los planes fijos de `data/curated.json` (horarios de museos, planes en bares, rutas…) **no se actualizan solos**: revísalos de vez en cuando.
+- Los pueblos (`"k": "pueblo"` en `data/curated.json`) llevan en `ver` la lista de lo que hay que ver: `t` nombre, `n` una frase y `ll` coordenadas (sin `ll`, sale en la lista pero no en el mapa). Las rutas, miradores y bares de alrededor los busca la app sola.
 - Si GitHub pausa el workflow por inactividad, te avisará por correo: reactívalo en *Actions*.
 
 ## Probar el script en tu ordenador
@@ -75,5 +76,6 @@ Para descargar los datos reales, sin argumentos: `node scripts/update-data.mjs`.
 - Agenda de actividades culturales y de ocio municipal (datos abiertos del Ayuntamiento de Madrid).
 - Ticketmaster Discovery API (opcional).
 - Miradores, zonas de picnic, skateparks, fuentes, bares y discotecas: © colaboradores de OpenStreetMap (ODbL), a través de Overpass API.
+- Pueblos: las 11 Villas de Madrid, con datos de visitmadrid.es y de la Comunidad de Madrid, y coordenadas de OpenStreetMap (ODbL).
 - El tiempo: Open-Meteo.
 - Planes fijos: webs oficiales de museos, ayuntamientos, Comunidad de Madrid, Patrimonio Nacional y guías citadas en cada ficha.
