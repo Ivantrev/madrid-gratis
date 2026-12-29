@@ -9,6 +9,7 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import { OVERPASS_URLS, CONSULTA, mapOsm, fiable } from "./osm.mjs";
+import { mapLocales } from "./locales.mjs";
 
 const DAYS_AHEAD = 30;          // eventos de los próximos 30 días
 const MAX_AUTO = 1500;          // tope de eventos automáticos para que la web siga siendo ligera
@@ -248,6 +249,8 @@ const osm = { mirador: antes("mirador"), picnic: antes("picnic"), skate: antes("
 if (!osm.mirador.length) osm.mirador = await leer("data/miradores.json"); // copia inicial de los miradores
 let fuentes = [];
 try { fuentes = await leer("fuentes.json"); } catch {}
+const locales = { bar: [], disco: [] }; // bares y discotecas: filas de locales.json
+try { for (const l of await leer("locales.json")) locales[l[1] === "d" ? "disco" : "bar"].push(l); } catch {}
 // --osm=no: no descargar (al probar solo la agenda con archivos locales tampoco se descarga)
 if (args.osm !== "no" && (args.osm || !args.madrid)) {
   try {
@@ -262,9 +265,16 @@ if (args.osm !== "no" && (args.osm || !args.madrid)) {
       fuentes = nuevo.fuente;
       await writeFile("fuentes.json", JSON.stringify({ updated: today, items: fuentes }).replace(/\],\[/g, "],\n["));
     } else report.push(`OpenStreetMap: fuente trae ${nuevo.fuente.length}; se mantienen ${fuentes.length}`);
+    const nuevos = mapLocales(raw, JSON.parse(await readFile("data/distritos.json", "utf8")));
+    let cambia = false;
+    for (const k of ["bar", "disco"]) {
+      if (fiable(nuevos[k], locales[k])) { locales[k] = nuevos[k]; cambia = true; }
+      else report.push(`OpenStreetMap: ${k} trae ${nuevos[k].length}; se mantienen ${locales[k].length}`);
+    }
+    if (cambia) await writeFile("locales.json", JSON.stringify({ updated: today, items: [...locales.disco, ...locales.bar] }).replace(/\],\["(?=[nwr]\d)/g, '],\n["'));
   } catch (e) { report.push(`OpenStreetMap: ERROR (${e.message}); se mantiene lo de la última vez`); }
 }
-report.push(`OpenStreetMap: ${osm.mirador.length} miradores, ${osm.picnic.length} zonas de picnic, ${osm.skate.length} skateparks, ${fuentes.length} fuentes`);
+report.push(`OpenStreetMap: ${osm.mirador.length} miradores, ${osm.picnic.length} zonas de picnic, ${osm.skate.length} skateparks, ${fuentes.length} fuentes, ${locales.bar.length} bares, ${locales.disco.length} discotecas`);
 sources.push("sitios de OpenStreetMap");
 
 // quita eventos pasados de lo conservado y limita el total

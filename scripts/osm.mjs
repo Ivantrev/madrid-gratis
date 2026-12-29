@@ -1,5 +1,6 @@
 // Sitios de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) para update-data.mjs:
 // miradores, zonas de picnic, skateparks y fuentes de agua potable de la Comunidad de Madrid.
+// La consulta trae también los bares y las discotecas, que se preparan en locales.mjs.
 // Se piden todos en una sola consulta al día a un servidor público de Overpass.
 
 export const OVERPASS_URLS = [
@@ -18,6 +19,7 @@ area["name"="Madrid"]["boundary"="administrative"]["admin_level"="8"]->.cap;
   nwr["leisure"="skatepark"](area.cm);
   nwr["amenity"="drinking_water"](area.cm);
   nwr["amenity"="fountain"]["drinking_water"="yes"](area.cm);
+  nwr["amenity"~"^(bar|pub|nightclub)$"]["name"](area.cm);
 )->.t;
 .t out center;
 node["place"~"^(city|town|village|suburb|quarter|neighbourhood)$"]["name"](area.cm);
@@ -44,10 +46,10 @@ const HORARIO = { 9893235036: "15 jun–15 sep: 7:30–21:30 · resto del año: 
 const SIN_COMPROBAR = lista("7239592234 221089192");
 
 /* ---------- utilidades ---------- */
-const limpio = (v, max) => String(v ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
-const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const metros = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 111195 * Math.cos(40.4 * Math.PI / 180));
-const red = n => Math.round(n * 1e5) / 1e5;
+export const limpio = (v, max) => String(v ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+export const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+export const metros = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 111195 * Math.cos(40.4 * Math.PI / 180));
+export const red = n => Math.round(n * 1e5) / 1e5;
 const si = v => !!v && v !== "no";
 
 function tipoDe(t) {
@@ -63,7 +65,7 @@ const publico = t => !/^(private|no|customers|permit|members)$/.test(t.access ||
   && t.leisure !== "sports_centre" && t.drinking_water !== "no" && !/^(closed|broken|out_of_order|out_of_service|needs_maintenance)$/.test(t.operational_status || "");
 
 /* sitio con nombre más cercano, para que «Zona de picnic» a secas se pueda ubicar */
-function cercaDe(ll, refs, max = 350) {
+export function cercaDe(ll, refs, max = 350) {
   let mejor = null, d = max;
   for (const r of refs) { const x = metros(ll, r.ll); if (x < d) { d = x; mejor = r; } }
   return mejor ? mejor.t : "";
