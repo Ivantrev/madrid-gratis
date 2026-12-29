@@ -2,11 +2,13 @@
 // 1. Planes revisados a mano: data/curated.json (no se tocan).
 // 2. Agenda de datos abiertos del Ayuntamiento de Madrid (actividades culturales y de ocio, próximos 100 días).
 // 3. Opcional: eventos de Ticketmaster en Madrid, si existe la variable TM_API_KEY.
+// 4. Miradores, zonas de picnic, skateparks y fuentes de OpenStreetMap (scripts/osm.mjs). Las fuentes van aparte, en fuentes.json.
 // Si una fuente falla, se conservan los eventos de esa fuente de la última vez y el script no rompe la web.
 // Uso: node scripts/update-data.mjs            (descarga de internet)
-//      node scripts/update-data.mjs --madrid=archivo.json [--tm=archivo.json]   (pruebas con archivos locales)
+//      node scripts/update-data.mjs --madrid=archivo.json [--tm=archivo.json] [--osm=archivo.json]   (pruebas con archivos locales)
 
 import { readFile, writeFile } from "node:fs/promises";
+import { OVERPASS_URLS, CONSULTA, mapOsm, fiable } from "./osm.mjs";
 
 const DAYS_AHEAD = 30;          // eventos de los próximos 30 días
 const MAX_AUTO = 1500;          // tope de eventos automáticos para que la web siga siendo ligera
@@ -41,6 +43,26 @@ async function getJson(url, tries = 3) {
     } catch (e) { last = e; await new Promise(res => setTimeout(res, 2000 * (i + 1))); }
   }
   throw last;
+}
+
+/* OpenStreetMap: servidores públicos y a menudo saturados; se insiste poco y con pausas largas */
+async function fetchOsm(report) {
+  for (let vuelta = 0; vuelta < 2; vuelta++) {
+    if (vuelta) await new Promise(res => setTimeout(res, 45000));
+    for (const u of OVERPASS_URLS) {
+      try {
+        const r = await fetch(u, {
+          method: "POST", body: new URLSearchParams({ data: CONSULTA }), signal: AbortSignal.timeout(130000),
+          headers: { "User-Agent": "madrid-gratis-update/1.0", Accept: "application/json" },
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const j = await r.json();
+        if (j.remark) throw new Error(String(j.remark).slice(0, 160));
+        return j;
+      } catch (e) { report.push(`OpenStreetMap: ${new URL(u).host} -> ${e.message}`); }
+    }
+  }
+  throw new Error("ningún servidor respondió");
 }
 
 /* ---------- 1) Agenda del Ayuntamiento de Madrid ---------- */
@@ -152,8 +174,9 @@ function mapTicketmaster(json, today) {
 /* ---------- principal ---------- */
 const today = madridToday();
 const curated = JSON.parse(await readFile("data/curated.json", "utf8"));
-const fichas = [];                      // parques, mercados, rutas, museos y miradores de datos abiertos (copia fija)
-for (const f of ["data/fichas.json", "data/rutas.json", "data/museos.json", "data/miradores.json"]) fichas.push(...JSON.parse(await readFile(f, "utf8")).items);
+const leer = async f => JSON.parse(await readFile(f, "utf8")).items;
+const fichas = [];                      // parques, mercados, rutas y museos de datos abiertos (copia fija)
+for (const f of ["data/fichas.json", "data/rutas.json", "data/museos.json"]) fichas.push(...await leer(f));
 let previous = { items: [] };
 try { previous = JSON.parse(await readFile("data.json", "utf8")); } catch {}
 const prevOf = src => (previous.items || []).filter(i => i.auto === src);
@@ -184,13 +207,38 @@ if (args.tm || tmKey) {
   if (tm.length) sources.push("Ticketmaster");
 }
 
+/* OpenStreetMap: cada tipo se sustituye solo si ha llegado bien; si no, se queda lo de la última vez */
+const antes = k => (previous.items || []).filter(i => i.osm && i.k === k);
+const osm = { mirador: antes("mirador"), picnic: antes("picnic"), skate: antes("skate") };
+if (!osm.mirador.length) osm.mirador = await leer("data/miradores.json"); // copia inicial de los miradores
+let fuentes = [];
+try { fuentes = await leer("fuentes.json"); } catch {}
+// --osm=no: no descargar (al probar solo la agenda con archivos locales tampoco se descarga)
+if (args.osm !== "no" && (args.osm || !args.madrid)) {
+  try {
+    const raw = args.osm ? JSON.parse(await readFile(args.osm, "utf8")) : await fetchOsm(report);
+    const refs = [...curated.items, ...fichas].filter(i => i.ll && ["parque", "museo", "mercado"].includes(i.k));
+    const nuevo = mapOsm(raw, today, refs);
+    for (const k of ["mirador", "picnic", "skate"]) {
+      if (fiable(nuevo[k], osm[k])) osm[k] = nuevo[k];
+      else report.push(`OpenStreetMap: ${k} trae ${nuevo[k].length}; se mantienen ${osm[k].length}`);
+    }
+    if (fiable(nuevo.fuente, fuentes)) {
+      fuentes = nuevo.fuente;
+      await writeFile("fuentes.json", JSON.stringify({ updated: today, items: fuentes }).replace(/\],\[/g, "],\n["));
+    } else report.push(`OpenStreetMap: fuente trae ${nuevo.fuente.length}; se mantienen ${fuentes.length}`);
+  } catch (e) { report.push(`OpenStreetMap: ERROR (${e.message}); se mantiene lo de la última vez`); }
+}
+report.push(`OpenStreetMap: ${osm.mirador.length} miradores, ${osm.picnic.length} zonas de picnic, ${osm.skate.length} skateparks, ${fuentes.length} fuentes`);
+sources.push("sitios de OpenStreetMap");
+
 // quita eventos pasados de lo conservado y limita el total
 const live = i => i.k === "evento" ? (i.d = i.d.filter(x => x >= today)).length > 0 : !(i.to && i.to < today);
 let auto = [...madrid, ...tm].filter(live);
 auto.sort((a, b) => (a.d?.[0] || a.from || today).localeCompare(b.d?.[0] || b.from || today));
 if (auto.length > MAX_AUTO) { report.push(`Recortados ${auto.length - MAX_AUTO} eventos por el tope`); auto = auto.slice(0, MAX_AUTO); }
 
-const base = [...curated.items, ...fichas];
+const base = [...curated.items, ...fichas, ...osm.mirador, ...osm.picnic, ...osm.skate];
 const ids = new Set(base.map(i => i.id));
 const items = [...base, ...auto.filter(i => !ids.has(i.id))];
 const until = items.filter(i => i.k === "evento" && i.auto).flatMap(i => i.d).sort().pop() || addDays(today, DAYS_AHEAD);

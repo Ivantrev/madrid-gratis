@@ -1,0 +1,234 @@
+{
+ "elements": [
+  {
+   "type": "node",
+   "id": 280903649,
+   "lat": 40.8281921,
+   "lon": -3.8297959,
+   "tags": {
+    "name": "Mirador de Cossío",
+    "source": "survey",
+    "tourism": "viewpoint"
+   }
+  },
+  {
+   "type": "node",
+   "id": 285895835,
+   "lat": 40.5685374,
+   "lon": -4.152541,
+   "tags": {
+    "name": "La Silla de Felipe II",
+    "tourism": "viewpoint",
+    "wikipedia": "es:Silla de Felipe II"
+   }
+  },
+  {
+   "type": "node",
+   "id": 283455046,
+   "lat": 40.5927285,
+   "lon": -4.1760064,
+   "tags": {
+    "name": "Área Recreativa Los Llanillos",
+    "tourism": "picnic_site"
+   }
+  },
+  {
+   "type": "node",
+   "id": 285713016,
+   "lat": 40.6097643,
+   "lon": -4.1391447,
+   "tags": {
+    "name": "La Penosilla",
+    "tourism": "picnic_site"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2883421218,
+   "lat": 40.3406157,
+   "lon": -3.6754996,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5418931248,
+   "lat": 40.3832357,
+   "lon": -3.7120359,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+   }
+  },
+  {
+   "type": "node",
+   "id": 8558237796,
+   "lat": 40.4253508,
+   "lon": -3.7018633,
+   "tags": {
+    "addr:city": "Madrid",
+    "addr:housenumber": "16",
+    "addr:postcode": "28004",
+    "addr:street": "Corredera Alta de San Pablo",
+    "contact:email": "welcomesk8@welcomesk8.com",
+    "contact:instagram": "welcomeskateshopmadrid",
+    "name": "Welcome Skateboarding",
+    "phone": "+34 914 45 62 61",
+    "shop": "sports",
+    "sport": "skateboard",
+    "website": "https://www.welcomesk8.com"
+   }
+  },
+  {
+   "type": "node",
+   "id": 167302670,
+   "lat": 40.413707,
+   "lon": -3.6957228,
+   "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2025-11-18",
+    "man_made": "water_tap"
+   }
+  },
+  {
+   "type": "node",
+   "id": 285899260,
+   "lat": 40.5521885,
+   "lon": -3.6533622,
+   "tags": {
+    "amenity": "drinking_water"
+   }
+  },
+  {
+   "type": "node",
+   "id": 286307873,
+   "lat": 40.6011542,
+   "lon": -4.1652744,
+   "tags": {
+    "access": "yes",
+    "amenity": "drinking_water",
+    "bottle": "yes",
+    "description": "Agua no tratada",
+    "drinking_water": "untreated",
+    "fee": "no",
+    "intermittent": "no",
+    "name": "Fuente de La Concha",
+    "natural": "spring"
+   }
+  },
+  {
+   "type": "node",
+   "id": 64835892,
+   "lat": 40.5926673,
+   "lon": -4.1471642,
+   "tags": {
+    "capital": "8",
+    "ele": "1040",
+    "name": "San Lorenzo de El Escorial",
+    "name:uk": "Сан-Лоренсо-де-Ель-Ескоріаль",
+    "place": "town",
+    "population": "16941",
+    "population:date": "2025",
+    "ref:ine": "28131000201",
+    "source": "Instituto Geográfico Nacional",
+    "source:date": "2011-06",
+    "source:ele": "MDT5",
+    "source:name": "Nomenclátor Geográfico de Municipios y Entidades de Población",
+    "wikidata": "Q371748",
+    "wikipedia": "es:San Lorenzo de El Escorial"
+   }
+  },
+  {
+   "type": "node",
+   "id": 64835913,
+   "lat": 40.6599262,
+   "lon": -4.0251362,
+   "tags": {
+    "capital": "8",
+    "ele": "916",
+    "name": "Alpedrete",
+    "place": "town",
+    "population": "12148",
+    "population:date": "2025",
+    "ref:ine": "28010000101",
+    "source": "Instituto Geográfico Nacional",
+    "source:date": "2011-06",
+    "source:ele": "MDT5",
+    "source:name": "Nomenclátor Geográfico de Municipios y Entidades de Población",
+    "wikidata": "Q947926",
+    "wikipedia": "es:Alpedrete"
+   }
+  },
+  {
+   "type": "node",
+   "id": 257577731,
+   "lat": 40.4906361,
+   "lon": -3.7161379,
+   "tags": {
+    "capital": "10",
+    "name": "Mirasierra",
+    "place": "quarter",
+    "wikidata": "Q31134",
+    "wikipedia": "es:Mirasierra"
+   }
+  },
+  {
+   "type": "node",
+   "id": 259008470,
+   "lat": 40.5205538,
+   "lon": -3.7780738,
+   "tags": {
+    "name": "El Pardo",
+    "place": "quarter",
+    "wikidata": "Q3314337",
+    "wikipedia": "es:El Pardo (Madrid)"
+   }
+  },
+  {
+   "type": "node",
+   "id": 167302670,
+   "lat": 40.413707,
+   "lon": -3.6957228,
+   "tags": {
+    "amenity": "drinking_water",
+    "check_date": "2025-11-18",
+    "man_made": "water_tap"
+   }
+  },
+  {
+   "type": "node",
+   "id": 297655024,
+   "lat": 40.4458451,
+   "lon": -3.6761993,
+   "tags": {
+    "amenity": "drinking_water"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2883421218
+  },
+  {
+   "type": "node",
+   "id": 5418931248
+  },
+  {
+   "type": "node",
+   "id": 8558237796
+  },
+  {
+   "type": "node",
+   "id": 167302670
+  },
+  {
+   "type": "node",
+   "id": 167302670
+  },
+  {
+   "type": "node",
+   "id": 297655024
+  }
+ ]
+}

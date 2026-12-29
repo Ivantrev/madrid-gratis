@@ -391,7 +391,7 @@ html{scroll-padding-top:130px}
 
 <footer>
   <div class="wrap">
-    Fuentes: <span id="autosrc"></span>parques, mercados municipales y museos (datos abiertos del Ayuntamiento de Madrid, CC BY 4.0), sendas por la naturaleza (Comunidad de Madrid, CC BY 4.0, datos de 2018), miradores de © colaboradores de OpenStreetMap (ODbL), programa de Navidad del Ayuntamiento (diario.madrid.es), esmadrid.com, comunidad.madrid, Patrimonio Nacional, los ayuntamientos de cada municipio, las webs de cada museo y, para bares y salas, guías y grupos de Meetup, consultadas en diciembre de 2026. Los horarios de festivos (24, 25 y 31 de diciembre, 1 y 6 de enero) cambian a menudo: confírmalos antes de ir. Los conciertos gratuitos suelen ser con aforo limitado.
+    Fuentes: <span id="autosrc"></span>parques, mercados municipales y museos (datos abiertos del Ayuntamiento de Madrid, CC BY 4.0), sendas por la naturaleza (Comunidad de Madrid, CC BY 4.0, datos de 2018), miradores, zonas de picnic, skateparks y fuentes de © colaboradores de OpenStreetMap (ODbL), programa de Navidad del Ayuntamiento (diario.madrid.es), esmadrid.com, comunidad.madrid, Patrimonio Nacional, los ayuntamientos de cada municipio, las webs de cada museo y, para bares y salas, guías y grupos de Meetup, consultadas en diciembre de 2026. Los horarios de festivos (24, 25 y 31 de diciembre, 1 y 6 de enero) cambian a menudo: confírmalos antes de ir. Los conciertos gratuitos suelen ser con aforo limitado.
   </div>
 </footer>
 </div>
@@ -400,10 +400,10 @@ html{scroll-padding-top:130px}
 <script src="vendor/leaflet.markercluster.js"></script>
 <script>
 {
-const CATS=[["todo","Todo"],["evento","Eventos"],["navidad","Navidad"],["parque","Parques"],["museo","Museos"],["mirador","Miradores"],["mercado","Mercados"],["ruta","Rutas"],["pueblo","Pueblos"],["expo","Exposiciones"],["escena","Teatro y circo"],["bar","Bares y salas"],["atraccion","Atracciones"],["fav","Guardados"],["done","Ya hechos"]];
+const CATS=[["todo","Todo"],["evento","Eventos"],["navidad","Navidad"],["parque","Parques"],["museo","Museos"],["mirador","Miradores"],["picnic","Zonas de picnic"],["skate","Skateparks"],["fuente","Fuentes de agua"],["mercado","Mercados"],["ruta","Rutas"],["pueblo","Pueblos"],["expo","Exposiciones"],["escena","Teatro y circo"],["bar","Bares y salas"],["atraccion","Atracciones"],["fav","Guardados"],["done","Ya hechos"]];
 const TAGS=[["aire","Al aire libre"],["cubierto","A cubierto"],["ninos","Con niños"],["estudiantes","Gratis con carné de estudiante"],["musica","Música"],["arte","Arte"],["naturaleza","Naturaleza"],["vistas","Vistas"],["noche","Por la noche"],["idiomas","Idiomas"],["sinreserva","Sin reserva"]];
 const ZONAS=["Centro","Retiro","Salamanca","Chamberí","Moncloa","Arganzuela","Latina","Chamartín","Otros distritos"],ZCOM=["Sierra de Guadarrama","Sierra Norte","Este (Henares)","Sur y Vegas","Oeste"];
-const KIND={evento:"Evento",parque:"Parque",museo:"Museo",mirador:"Mirador",mercado:"Mercado",atraccion:"Atracción",ruta:"Ruta y naturaleza",pueblo:"Pueblo",bar:"Bar o sala",expo:"Exposición",escena:"Teatro y circo"};
+const KIND={evento:"Evento",parque:"Parque",museo:"Museo",mirador:"Mirador",picnic:"Zona de picnic",skate:"Skatepark",fuente:"Agua potable",mercado:"Mercado",atraccion:"Atracción",ruta:"Ruta y naturaleza",pueblo:"Pueblo",bar:"Bar o sala",expo:"Exposición",escena:"Teatro y circo"};
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const DIA=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 
@@ -476,7 +476,7 @@ let pos=null,near=false,me=null,aviso="";
 const km=it=>{if(!pos||!it.ll)return Infinity;const r=Math.PI/180,a=Math.sin((it.ll[0]-pos[0])*r/2)**2+Math.cos(pos[0]*r)*Math.cos(it.ll[0]*r)*Math.sin((it.ll[1]-pos[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(a))};
 const distText=it=>{const d=km(it);if(!near||!isFinite(d))return"";return d<1?"a "+Math.max(50,Math.round(d*20)*50)+" m":"a "+d.toFixed(d<10?1:0).replace(".",",")+" km"};
 const hayNavidad=()=>{const t=iso(today()),md=t.slice(5);if(!(md>="11-20"||md<="01-06"))return false;return DATA.some(it=>it.c.includes("navidad")&&(it.k==="evento"?it.d.some(x=>x>=t):!(it.to&&it.to<t)))};
-const cats=()=>CATS.filter(c=>c[0]!=="navidad"||hayNavidad());
+const cats=()=>CATS.filter(c=>c[0]==="navidad"?hayNavidad():!["picnic","skate","fuente"].includes(c[0])||DATA.some(it=>it.k===c[0]));
 function toggleNear(){
   aviso="";
   if(near){near=false;render();return}
@@ -650,7 +650,8 @@ function novedades(){
 function filtered(){
   const ds=dayRange(),t=iso(today()),q=norm(S.q.trim());
   const mios=S.cat==="fav"||S.cat==="done",l=lista(); /* en «mis planes» no se ocultan los pasados ni los de pago */
-  return DATA.filter(it=>{
+  const r=DATA.filter(it=>{
+    if(it.k==="fuente"&&!mios&&S.cat!=="fuente")return false; /* son miles: solo salen en su categoría */
     if(!mios&&it.k==="evento"&&!it.d.some(x=>x>=t))return false;
     if(!mios&&it.to&&it.to<t)return false;
     if(l&&!l[2](it))return false;
@@ -658,7 +659,7 @@ function filtered(){
     else if(S.cat==="done"){if(!S.done.includes(it.id))return false}
     else if(S.cat==="navidad"){if(!it.c.includes("navidad"))return false}
     else if(S.cat!=="todo"&&it.k!==S.cat)return false;
-    if(!mios&&S.free&&!sinGratis(S.cat)&&(it.pr==="pago"||it.pr==="consulta"))return false;
+    if(!mios&&S.free&&(it.pr==="pago"||it.pr==="consulta")&&!sinGratis(S.cat))return false;
     if(S.zona==="@cap"){if(it.mun!=="Madrid")return false}else if(S.zona==="@com"){if(it.mun==="Madrid")return false}else if(S.zona&&it.z!==S.zona)return false;
     if(S.tags.some(g=>!it.g.includes(g)))return false;
     if(S.adult&&esInfantil(it))return false;
@@ -667,12 +668,15 @@ function filtered(){
     if(S.hora&&!enHora(it,ds))return false;
     if(q&&!norm([it.t,it.h,it.w,it.z,it.n||""].join(" ")).includes(q))return false;
     return true;
-  }).sort((a,b)=>{
+  });
+  if(S.cat==="fuente")return r; /* ya vienen ordenadas por nombre */
+  const nd=new Map(r.map(it=>[it,nextDate(it)||"9"])); /* una vez por plan, no en cada comparación */
+  return r.sort((a,b)=>{
     const ha=S.hits.indexOf(a.id),hb=S.hits.indexOf(b.id);
     if(ha!==hb)return(ha<0?99:ha)-(hb<0?99:hb);
     const g=x=>["evento","expo","escena"].includes(x.k)?0:1;
     if(g(a)!==g(b))return g(a)-g(b);
-    return(nextDate(a)||"9").localeCompare(nextDate(b)||"9")||interes(b)-interes(a)||a.t.localeCompare(b.t);
+    return nd.get(a).localeCompare(nd.get(b))||interes(b)-interes(a)||a.t.localeCompare(b.t);
   });
 }
 
@@ -687,7 +691,7 @@ function badge(it){
   if(st.k==="done")return`<span class="live off">Hoy ya ha terminado</span>`;
   return"";
 }
-const COL={evento:"#a3243b",navidad:"#1f6b4f",parque:"#3f7d3a",museo:"#4b3f8f",mirador:"#c0602b",mercado:"#a8761c",atraccion:"#a8326e",ruta:"#14716f",pueblo:"#8a4a2b",bar:"#7d2352",expo:"#2c4a8c",escena:"#6d2f7f"};
+const COL={evento:"#a3243b",navidad:"#1f6b4f",parque:"#3f7d3a",museo:"#4b3f8f",mirador:"#c0602b",picnic:"#6b7a1f",skate:"#4a5568",fuente:"#1f6f9c",mercado:"#a8761c",atraccion:"#a8326e",ruta:"#14716f",pueblo:"#8a4a2b",bar:"#7d2352",expo:"#2c4a8c",escena:"#6d2f7f"};
 const ICO={
  musica:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
  navidad:'<path d="M12 2 5 12h4l-4 6h14l-4-6h4L12 2Z"/><path d="M12 18v4"/>',
@@ -695,6 +699,9 @@ const ICO={
  parque:'<path d="M12 22v-6"/><path d="M12 16c-4.5 0-7-2.6-7-6a7 7 0 0 1 14 0c0 3.4-2.5 6-7 6Z"/>',
  museo:'<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10l10-7 10 7H2Z"/>',
  mirador:'<path d="M2 18 9 8l4 6 3-4 6 8H2Z"/><circle cx="17" cy="5" r="2"/>',
+ picnic:'<path d="M5 8h14M2 14h20M8 8 5 20M16 8l3 12"/>',
+ skate:'<path d="M3 8c1 2.5 2.5 3 5 3h8c2.5 0 4-.5 5-3"/><circle cx="8" cy="15" r="2"/><circle cx="16" cy="15" r="2"/>',
+ fuente:'<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
  mercado:'<path d="M4 9h16l-1 11H5L4 9Z"/><path d="M8 9a4 4 0 0 1 8 0"/>',
  ruta:'<path d="m2 20 7-12 4 6 3-4 6 10H2Z"/><path d="M12 20c0-3 2-3 2-6"/>',
  pueblo:'<path d="M3 21V11l5-4 5 4v10M13 21v-7l4-3 4 3v7M2 21h20M7 21v-4h2v4"/>',
@@ -735,7 +742,7 @@ function card(it){
 }
 
 function pill(v,l,on,attr,ic){return `<button class="pill" ${attr}="${esc(v)}" aria-pressed="${on}">${ic?svgI(ic):""}${esc(l)}</button>`}
-const CATI={evento:ICO.evento,navidad:ICO.navidad,parque:ICO.parque,museo:ICO.museo,mirador:ICO.mirador,mercado:ICO.mercado,ruta:ICO.ruta,pueblo:ICO.pueblo,expo:ICO.expo,escena:ICO.escena,bar:ICO.bar,atraccion:ICO.atraccion,fav:STAR,done:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'};
+const CATI={evento:ICO.evento,navidad:ICO.navidad,parque:ICO.parque,museo:ICO.museo,mirador:ICO.mirador,picnic:ICO.picnic,skate:ICO.skate,fuente:ICO.fuente,mercado:ICO.mercado,ruta:ICO.ruta,pueblo:ICO.pueblo,expo:ICO.expo,escena:ICO.escena,bar:ICO.bar,atraccion:ICO.atraccion,fav:STAR,done:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'};
 const DAYS=[["any","Cualquier día"],["ahora","Abierto ahora"],["hoy","Hoy"],["manana","Mañana"],["finde","Este finde"],["semana","Próximos 7 días"]];
 let limit=30,lastKey="";
 function render(){
@@ -751,7 +758,7 @@ function render(){
   $("onlyfree").checked=S.free;$("student").checked=S.student;$("adult").checked=S.adult;$("zona").value=S.zona;$("fecha").value=S.date;
   const nf=S.tags.length+(S.zona?1:0)+(S.free?0:1)+(S.date?1:0)+(S.student?1:0)+(S.hora?1:0)+(S.adult?1:0);
   $("nf").hidden=!nf;$("nf").textContent=nf;
-  if(DATA.length&&S.cat==="navidad"&&!hayNavidad())S.cat="todo";
+  if(DATA.length&&!cats().some(c=>c[0]===S.cat))S.cat="todo";
   let r=filtered();
   if(S.list==="acaba"){const fin=it=>it.to||it.d[it.d.length-1];r.sort((a,b)=>fin(a).localeCompare(fin(b)))}
   if(near)r.sort((a,b)=>km(a)-km(b));
@@ -760,13 +767,13 @@ function render(){
   const cl=cats().find(c=>c[0]===S.cat)[1];
   $("title").textContent=(lista()?lista()[1]:S.cat==="todo"?"Todos los planes":cl.replace("★ ",""))+" · "+r.length;
   const ds=dayRange();
-  if(S.day==="ahora"&&!S.date){const unk=DATA.filter(it=>nowState(it).k==="unknown"&&(it.k!=="evento"||it.d.includes(iso(today())))).length;$("sub").textContent="Ahora, "+hm()+(unk?" · "+unk+" sitios sin horario confirmado no salen":"")}else
+  if(S.day==="ahora"&&!S.date){const unk=DATA.filter(it=>it.k!=="fuente"&&nowState(it).k==="unknown"&&(it.k!=="evento"||it.d.includes(iso(today())))).length;$("sub").textContent="Ahora, "+hm()+(unk?" · "+unk+" sitios sin horario confirmado no salen":"")}else
   $("sub").textContent=ds?(ds.length===1?fmt(ds[0]):fmt(ds[0])+" – "+fmt(ds[ds.length-1])):"Ordenados por fecha";
   const isMap=S.view==="mapa";
   $("v-lista").setAttribute("aria-pressed",!isMap);$("v-mapa").setAttribute("aria-pressed",isMap);
   $("list").hidden=isMap;$("mapview").hidden=!isMap;
   if(isMap)drawMap(todos);
-  const nota=lista()?lista()[3]():S.free&&sinGratis(S.cat)?"Aquí no hay planes gratis: te enseño los de pago.":"";
+  const nota=lista()?lista()[3]():S.free&&sinGratis(S.cat)?"Aquí no hay planes gratis: te enseño los de pago.":S.cat==="fuente"&&!near?"Pulsa «Cerca de mí» o abre el mapa para ver las más próximas.":"";
   $("listnote").textContent=nota;$("listnote").hidden=!nota;
   if(aviso)$("sub").textContent=aviso;else if(near)$("sub").textContent="Del más cercano al más lejano (en línea recta)";
   const key=JSON.stringify([near,S.list,S.hora,S.adult,S.cat,S.day,S.date,S.q,S.tags,S.zona,S.free,S.hits]);
@@ -781,7 +788,7 @@ function stats(){
   const t=iso(today()),wk=Array.from({length:7},(_,i)=>iso(add(today(),i)));
   const open=DATA.filter(it=>it.pr!=="pago"&&it.pr!=="consulta"&&nowState(it).k==="open").length;
   const ev=DATA.filter(it=>it.k==="evento"&&it.d.some(x=>wk.includes(x))).length;
-  const free=DATA.filter(it=>it.k!=="evento"&&it.pr!=="pago"&&it.pr!=="consulta").length;
+  const free=DATA.filter(it=>it.k!=="evento"&&it.k!=="fuente"&&it.pr!=="pago"&&it.pr!=="consulta").length;
   $("stats").innerHTML=[["ahora",open,"abiertos ahora"],["semana",ev,"eventos esta semana"],["sitios",free,"sitios gratis"]].map(([k,n,l])=>`<button class="stat" data-stat="${k}"><b>${n}</b><span>${l}</span></button>`).join("");
 }
 
@@ -854,8 +861,15 @@ $("adult").addEventListener("change",e=>{S.adult=e.target.checked;render()});
 $("zona").addEventListener("change",e=>{S.zona=e.target.value;render()});
 $("fecha").addEventListener("change",e=>{S.date=e.target.value;render()});
 $("list").innerHTML='<div class="empty">Cargando planes…</div>';
-fetch("data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-  DATA=Array.isArray(j.items)?j.items:[];REF=Array.isArray(j.ref)?j.ref:[];META=j;
+/* fuentes.json: una fila por fuente, [id, lat, lon, 1 si es la capital, sitio cercano] */
+const TIPO_OSM={n:"node",w:"way",r:"relation"};
+const fuente=([id,lat,lon,cap,cerca],rev)=>({id:"fu"+id,k:"fuente",c:[],t:"Fuente de agua"+(cerca?" · "+cerca:""),dow:[0,1,2,3,4,5,6],h:"No consta horario",
+  w:cerca?"Cerca de "+cerca:"Sin dirección: usa «Cómo llegar»",z:cap?"Otros distritos":"Comunidad de Madrid",mun:cap?"Madrid":"Comunidad de Madrid",pr:"gratis",g:["aire"],
+  n:"Fuente de agua potable señalada en OpenStreetMap por personas voluntarias: puede estar cerrada o averiada.",ll:[lat,lon],rev,src:"https://www.openstreetmap.org/"+TIPO_OSM[id[0]]+"/"+id.slice(1),ficha:1,osm:1,auto:"osm",sinh:1});
+const cargaFuentes=()=>fetch("fuentes.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(f=>(f.items||[]).map(x=>fuente(x,f.updated)).sort((a,b)=>ORDEN.compare(a.t,b.t))).catch(()=>[]);
+const ORDEN=new Intl.Collator("es");
+Promise.all([fetch("data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),cargaFuentes()]).then(([j,fuentes])=>{
+  DATA=(Array.isArray(j.items)?j.items:[]).concat(fuentes);REF=Array.isArray(j.ref)?j.ref:[];META=j;
   const f=s=>{if(!s)return"";const t=new Date(s+"T12:00");return t.getDate()+" de "+["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][t.getMonth()]+" de "+t.getFullYear()};
   $("meta").textContent=(navigator.onLine?"":"Sin conexión: usando la última copia guardada · ")+"Datos revisados el "+f(j.updated)+(j.until?" · eventos hasta el "+f(j.until).replace(/ de \d{4}$/,""):"");
   if(j.sources&&j.sources.length)$("autosrc").textContent=j.sources.join(", ")+" (se actualizan cada noche); ";
@@ -952,7 +966,7 @@ function openDetail(id,keep){
    ${it.n?`<div class="sec"><h3>Lo que conviene saber</h3><p>${esc(it.n)}</p></div>`:""}
    ${miniMap(it)}
    <div class="chips">${it.g.map(g=>`<span>${esc(TAGN[g])}</span>`).join("")}</div>
-   <div class="pacts"><a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a><button data-share="${esc(it.id)}">Compartir</button>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">Fuente oficial o noticia</a>`:""}</div>
+   <div class="pacts"><a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a><button data-share="${esc(it.id)}">Compartir</button>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">${it.osm?"Ver en OpenStreetMap":"Fuente oficial o noticia"}</a>`:""}</div>
    <div class="mine"><button data-done="${esc(it.id)}" aria-pressed="${S.done.includes(it.id)}">${S.done.includes(it.id)?"✓ Ya lo he hecho":"Marcar como hecho"}</button>${calDay?`<label>Día <input type="date" id="calday" value="${calDay}" min="${t0}"></label><button data-cal="${esc(it.id)}">Añadir al calendario</button>`:""}</div>
    <div class="rev"><span>${it.ruta?"Comunidad de Madrid (CC BY 4.0), datos del":it.osm?"© colaboradores de OpenStreetMap (ODbL), descargado el":it.ficha?"Del listado municipal (CC BY 4.0), descargado el":"Datos comprobados el"} ${esc(longDate(it.rev||META.updated))}${it.auto?" · se actualiza cada noche":""}</span>${reportLink(it)?`<a href="${esc(reportLink(it))}" target="_blank" rel="noopener">¿Algo no cuadra? Avisar de un error</a>`:""}</div>
   </div>`;
