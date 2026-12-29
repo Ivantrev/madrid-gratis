@@ -8,8 +8,10 @@ App web instalable (PWA) con planes en Madrid y la Comunidad: gratis y de pago, 
 |---|---|
 | `index.html` | La app |
 | `data.json` | Los planes que lee la app (se regenera cada noche; no lo edites a mano) |
+| `fuentes.json` | Las fuentes de agua potable (se regenera cada noche; va aparte porque son miles) |
 | `data/curated.json` | Planes revisados a mano: parques, museos, rutas, bares… **Aquí añades o corriges planes fijos** |
 | `scripts/update-data.mjs` | El script que descarga las agendas y regenera `data.json` |
+| `scripts/osm.mjs` | Qué se pide a OpenStreetMap y cómo se filtra. **Aquí ocultas o renombras un mirador** |
 | `.github/workflows/actualizar-datos.yml` | Lanza el script cada noche (04:17 en Madrid) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Para instalarla en el móvil y usarla sin conexión |
 | `test/` | Datos de ejemplo para probar el script |
@@ -46,6 +48,7 @@ Si las dejas vacías, el botón no aparece.
 - Cada noche se descargan los eventos de los próximos 30 días y se juntan con los planes de `data/curated.json`.
 - Los eventos automáticos llevan su enlace oficial y la fecha de la descarga. Solo se muestra lo que viene en las fuentes: si no hay hora o precio, la ficha dice «Consulta».
 - Si una fuente falla una noche, se conservan sus eventos de la noche anterior (quitando los que ya pasaron).
+- Los miradores, las zonas de picnic, los skateparks y las fuentes se descargan de OpenStreetMap. Si el servidor falla, o si llega menos de la mitad que la noche anterior, se conserva lo que había. `data/miradores.json` es solo la copia inicial.
 - Los planes fijos de `data/curated.json` (horarios de museos, bares, rutas…) **no se actualizan solos**: revísalos de vez en cuando.
 - Si GitHub pausa el workflow por inactividad, te avisará por correo: reactívalo en *Actions*.
 
@@ -54,8 +57,10 @@ Si las dejas vacías, el botón no aparece.
 Con Node.js 20 o superior:
 
 ```bash
-node scripts/update-data.mjs --madrid=test/madrid-sample.json --tm=test/tm-sample.json --today=2026-12-26
+node scripts/update-data.mjs --madrid=test/madrid-sample.json --tm=test/tm-sample.json --osm=test/osm-sample.json --today=2026-12-26
 ```
+
+El script reescribe `data.json` y `fuentes.json`: después de probar, recupera los buenos con `git checkout data.json fuentes.json`.
 
 Para descargar los datos reales, sin argumentos: `node scripts/update-data.mjs`.
 
@@ -63,5 +68,6 @@ Para descargar los datos reales, sin argumentos: `node scripts/update-data.mjs`.
 
 - Agenda de actividades culturales y de ocio municipal (datos abiertos del Ayuntamiento de Madrid).
 - Ticketmaster Discovery API (opcional).
+- Miradores, zonas de picnic, skateparks y fuentes: © colaboradores de OpenStreetMap (ODbL), a través de Overpass API.
 - El tiempo: Open-Meteo.
 - Planes fijos: webs oficiales de museos, ayuntamientos, Comunidad de Madrid, Patrimonio Nacional y guías citadas en cada ficha.
