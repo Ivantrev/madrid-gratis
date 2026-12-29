@@ -731,7 +731,7 @@ function card(it){
   ${otros(it)?`<div class="sedes">${otros(it)}</div>`:""}
   <div class="when">${esc(whenText(it))}</div>
   <div class="hrs">${esc(it.h)}</div>
-  <div class="where">${distText(it)?`<b>${distText(it)}</b> · `:""}${esc(it.w)}</div>
+  <div class="where">${distText(it)?`<b>${distText(it)}</b> · `:""}${esc(it.w)}${it.sinll?" · Sin ubicación en el mapa":""}</div>
   ${it.n?`<div class="note">${esc(it.n)}</div>`:""}
   <div class="meta2">${badge(it)}<span class="price ${p[1]}">${esc(p[0])}</span></div>
   </div>
@@ -959,14 +959,14 @@ function openDetail(id,keep){
    <div class="meta2">${badge(it)}<span class="price ${p[1]}">${esc(p[0])}</span></div>
    <div class="sec"><h3>Cuándo</h3><p><b>${esc(whenText(it))}</b></p>${fut.length>1?`<div class="days">${fut.slice(0,14).map(x=>`<span>${esc(fmt(x))}</span>`).join("")}${fut.length>14?`<span>y ${fut.length-14} más</span>`:""}</div>`:""}</div>
    <div class="sec"><h3>${it.ruta?"Recorrido":"Horario"}</h3><p>${esc(it.h)}</p></div>
-   <div class="sec"><h3>Dónde${distText(it)?" · "+distText(it):""}</h3><p>${esc(it.w)}${it.mun&&it.mun!=="Madrid"&&!it.w.includes(it.mun)?", "+esc(it.mun):""}</p></div>
+   <div class="sec"><h3>Dónde${distText(it)?" · "+distText(it):""}</h3><p>${esc(it.w)}${it.mun&&it.mun!=="Madrid"&&!it.w.includes(it.mun)?", "+esc(it.mun):""}</p>${it.sinll?`<p>Sin ubicación en el mapa: la agenda oficial no la indica.</p>`:""}</div>
    ${(h=>h.length?`<div class="sec"><h3>También en</h3><div class="otras">${h.slice(0,12).map(x=>`<button data-go="${esc(x.id)}"><b>${esc(x.w.split(",")[0])}</b><span>${esc(whenText(x))} · ${esc(x.h)}</span></button>`).join("")}${h.length>12?`<span>y ${h.length-12} más</span>`:""}</div></div>`:"")(hermanos(it))}
    ${(c=>c.length?`<div class="sec"><h3>Para alargar el plan, cerca${calDay&&calDay!==t0?" (el "+esc(fmt(calDay).toLowerCase())+")":""}</h3><div class="cerca">${c.map(o=>`<button data-go="${esc(o.x.id)}" style="--c:${COL[o.x.k]}"><b>${esc(o.x.t)}</b><span>${esc(KIND[o.x.k])} · ${esc(aPie(o.d))}</span></button>`).join("")}</div></div>`:"")(cercanos(it,calDay))}
    ${it.tr?`<div class="sec"><h3>Cómo llegar en transporte público</h3><p>${esc(it.tr)}</p></div>`:""}
    ${it.n?`<div class="sec"><h3>Lo que conviene saber</h3><p>${esc(it.n)}</p></div>`:""}
    ${miniMap(it)}
    <div class="chips">${it.g.map(g=>`<span>${esc(TAGN[g])}</span>`).join("")}</div>
-   <div class="pacts"><a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a><button data-share="${esc(it.id)}">Compartir</button>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">${it.osm?"Ver en OpenStreetMap":"Fuente oficial o noticia"}</a>`:""}</div>
+   <div class="pacts">${it.sinll===2?"":`<a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a>`}<button data-share="${esc(it.id)}">Compartir</button>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">${it.osm?"Ver en OpenStreetMap":"Fuente oficial o noticia"}</a>`:""}</div>
    <div class="mine"><button data-done="${esc(it.id)}" aria-pressed="${S.done.includes(it.id)}">${S.done.includes(it.id)?"✓ Ya lo he hecho":"Marcar como hecho"}</button>${calDay?`<label>Día <input type="date" id="calday" value="${calDay}" min="${t0}"></label><button data-cal="${esc(it.id)}">Añadir al calendario</button>`:""}</div>
    <div class="rev"><span>${it.ruta?"Comunidad de Madrid (CC BY 4.0), datos del":it.osm?"© colaboradores de OpenStreetMap (ODbL), descargado el":it.ficha?"Del listado municipal (CC BY 4.0), descargado el":"Datos comprobados el"} ${esc(longDate(it.rev||META.updated))}${it.auto?" · se actualiza cada noche":""}</span>${reportLink(it)?`<a href="${esc(reportLink(it))}" target="_blank" rel="noopener">¿Algo no cuadra? Avisar de un error</a>`:""}</div>
   </div>`;

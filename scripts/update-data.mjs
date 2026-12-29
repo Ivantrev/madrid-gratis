@@ -94,6 +94,18 @@ function expandDays(ev, from, to) {
   }
   return out;
 }
+/* Planes que llegan sin coordenadas (cabalgatas, coros en plazas…): salen en la lista, no en el mapa */
+const plano = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const NO_PLAN = /centros de mayores|^servicio de|^puntos de intercambio|^campamento|^clases |^cursos? |^talleres monograficos|^iluminacion|^exposiciones en el distrito/;
+function planAbierto(ev, type, title, desc) {
+  if (/^(CursosTalleres|Campamentos)$/.test(type) || /^\s*Mayores\s*$/i.test(ev.audience || "") || NO_PLAN.test(plano(title))) return false;
+  return !!(desc || clean(ev["event-location"]) || /\b(en|parque|plaza|parroquia|mercado)\b/.test(plano(title))); // sin texto ni sitio no se puede ir
+}
+// el sitio, si la descripción empieza un apartado «Lugar: …» o el título acaba en «en Plaza…»
+const EN_SITIO = /\ben (?:el |la )?((?:plaza|plazoleta|explanada|parque|parroquia|mercado|calle|paseo)\b.+)$/i;
+const LUGAR = /\bLugar(?: de celebración)?:\s*(.{4,90}?)(?=(?<!\b(?:Avda|Av|C|Pza|Pl|Sta|Sto|S|N))\.(?:\s|$)|\s+(?:Lugar|Fechas?|Horarios?|Hora|Duración|Día|Con motivo|Mago|Compañía|Colabora|Organiza)\b|$)/i;
+const lugarDe = (title, desc) => (desc.match(LUGAR) || title.match(EN_SITIO) || [])[1]?.replace(/[\s.,;:]+$/, "") || "";
+
 function mapMadrid(json, today) {
   const to = addDays(today, DAYS_AHEAD), list = json?.["@graph"] || [];
   const out = [];
@@ -102,7 +114,9 @@ function mapMadrid(json, today) {
     const id = String(ev.id || ev.uid || "").replace(/\W/g, "");
     const title = clean(ev.title, 160);
     const lat = +ev?.location?.latitude, lon = +ev?.location?.longitude;
-    if (!id || !title || /^\W*(anulad|cancelad|suspendid)/i.test(title) || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < 39.8 || lat > 41.2 || lon < -4.6 || lon > -3) continue;
+    if (!id || !title || /^\W*(anulad|cancelad|suspendid)/i.test(title)) continue;
+    const conSitio = Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0;
+    if (conSitio && (lat < 39.8 || lat > 41.2 || lon < -4.6 || lon > -3)) continue;
     const free = Number(ev.free) === 1;
     const s = String(ev.dtstart || "").slice(0, 10), e = String(ev.dtend || ev.dtstart || "").slice(0, 10);
     const long = Number(ev["event-type"] === "larga duración") || (!ev?.recurrence?.days && s && e && (new Date(e) - new Date(s)) / 864e5 > 14);
@@ -111,13 +125,18 @@ function mapMadrid(json, today) {
     const place = clean(ev["event-location"], 120);
     const street = clean(ev?.address?.area?.["street-address"], 120);
     const price = clean(ev.price, 160);
-    const desc = clean(ev.description, 380);
+    const desc = clean(ev.description, conSitio ? 380 : 600);
+    if (!conSitio && !planAbierto(ev, type, title, desc)) continue;
+    const donde = [place, street].filter(Boolean).join(", ") || (conSitio ? "" : lugarDe(title, desc));
+    const barrio = conSitio ? "" : ZONAS.find(z => z !== "Centro" && plano(title).split(" ").includes(plano(z)));
+    // sin coordenadas y sin precio: «consulta», salvo las cabalgatas, que son desfiles en la calle
     const base = {
       id: "am" + id, c: e <= seasonEnd && /navid|belén|belen|reyes magos|villancic|nochevieja|campanadas/i.test(title + " " + desc) ? ["navidad"] : [],
-      t: title, w: [place, street].filter(Boolean).join(", ") || "Madrid", z: zonaFor(ev), mun: "Madrid",
-      pr: free ? "gratis" : "pago", g: tagsFor(type, String(ev.audience || ""), title, place),
+      t: title, w: donde || (conSitio ? "Madrid" : desc ? "Lugar o recorrido en la descripción" : "Consulta el lugar en la fuente oficial"), z: barrio || zonaFor(ev), mun: "Madrid",
+      pr: free || (!conSitio && !price && /^cabalgatas? /.test(plano(title))) ? "gratis" : !conSitio && !price ? "consulta" : "pago", g: tagsFor(type, String(ev.audience || ""), title, place),
       n: [desc, !free && price ? "Precio: " + price + "." : "", free && price ? price : ""].filter(Boolean).join(" ").slice(0, 600),
-      ll: [Math.round(lat * 1e5) / 1e5, Math.round(lon * 1e5) / 1e5], src: httpsOnly(ev.link) || "https://www.madrid.es", rev: today, auto: "madrid",
+      ...(conSitio ? { ll: [Math.round(lat * 1e5) / 1e5, Math.round(lon * 1e5) / 1e5] } : { sinll: donde ? 1 : 2 }), // sinll 2: tampoco se sabe el sitio
+      src: httpsOnly(ev.link) || "https://www.madrid.es", rev: today, auto: "madrid",
     };
     if (long) {
       if (e < today || s > to) continue;
@@ -129,6 +148,22 @@ function mapMadrid(json, today) {
     }
   }
   return out;
+}
+
+/* Quita los planes sin coordenadas repetidos: entre sí, con los que sí las traen y con los puestos a mano («rep» en curated.json) */
+function sinRepetir(list, curatedItems) {
+  const reps = curatedItems.filter(i => i.rep).map(i => [new RegExp(i.rep), i]);
+  const dias = i => i.d || [i.from || ""];
+  const firmas = i => dias(i).flatMap(d => [d + "|" + plano(i.t), ...(i.n.length > 80 ? [d + "|" + plano(i.n).slice(0, 60)] : [])]);
+  const vistos = new Set(list.filter(i => !i.sinll).flatMap(firmas));
+  const fuera = new Set();
+  // primero los que traen descripción, para quedarse con la ficha más completa
+  for (const i of list.filter(i => i.sinll).sort((a, b) => (b.n ? 1 : 0) - (a.n ? 1 : 0))) {
+    const f = firmas(i);
+    if (f.some(x => vistos.has(x)) || reps.some(([re, c]) => re.test(plano(i.t)) && (!c.d || !i.d || i.d.some(x => c.d.includes(x))))) fuera.add(i);
+    else f.forEach(x => vistos.add(x));
+  }
+  return list.filter(i => !fuera.has(i));
 }
 
 /* ---------- 2) Ticketmaster (opcional) ---------- */
@@ -188,10 +223,10 @@ try {
   if (args.madrid) raw = JSON.parse(await readFile(args.madrid, "utf8"));
   else { for (const u of MADRID_URLS) { try { raw = await getJson(u); break; } catch (e) { report.push(`Madrid: ${u} -> ${e.message}`); } } }
   if (!raw) throw new Error("ninguna dirección respondió");
-  madrid = mapMadrid(raw, today);
+  madrid = sinRepetir(mapMadrid(raw, today), curated.items);
   if (!madrid.length) report.push("Madrid: formato recibido -> claves " + Object.keys(raw).slice(0, 8).join(",") + " | muestra " + JSON.stringify(raw["@graph"]?.[0] ?? (Array.isArray(raw) ? raw[0] : raw)).slice(0, 900));
   if (!madrid.length) throw new Error("el archivo no trae eventos con el formato esperado");
-  report.push(`Madrid: ${madrid.length} eventos`);
+  report.push(`Madrid: ${madrid.length} eventos (${madrid.filter(i => i.sinll).length} sin ubicación en el mapa)`);
 } catch (e) {
   madrid = prevOf("madrid"); report.push(`Madrid: ERROR (${e.message}); se mantienen ${madrid.length} eventos de la última vez`);
 }
@@ -238,7 +273,9 @@ let auto = [...madrid, ...tm].filter(live);
 auto.sort((a, b) => (a.d?.[0] || a.from || today).localeCompare(b.d?.[0] || b.from || today));
 if (auto.length > MAX_AUTO) { report.push(`Recortados ${auto.length - MAX_AUTO} eventos por el tope`); auto = auto.slice(0, MAX_AUTO); }
 
-const base = [...curated.items, ...fichas, ...osm.mirador, ...osm.picnic, ...osm.skate];
+// un aviso general puesto a mano («cambia») sobra cuando la agenda ya trae los planes concretos
+const aMano = curated.items.filter(i => !(i.cambia && auto.filter(a => new RegExp(i.cambia).test(plano(a.t))).length >= 3));
+const base = [...aMano, ...fichas, ...osm.mirador, ...osm.picnic, ...osm.skate];
 const ids = new Set(base.map(i => i.id));
 const items = [...base, ...auto.filter(i => !ids.has(i.id))];
 const until = items.filter(i => i.k === "evento" && i.auto).flatMap(i => i.d).sort().pop() || addDays(today, DAYS_AHEAD);

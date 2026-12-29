@@ -47,6 +47,8 @@ Si las dejas vacías, el botón no aparece.
 
 - Cada noche se descargan los eventos de los próximos 30 días y se juntan con los planes de `data/curated.json`.
 - Los eventos automáticos llevan su enlace oficial y la fecha de la descarga. Solo se muestra lo que viene en las fuentes: si no hay hora o precio, la ficha dice «Consulta».
+- Los planes de la agenda que llegan sin coordenadas (cabalgatas, coros en plazas…) salen en la lista con el aviso «Sin ubicación en el mapa». Se descartan cursos, campamentos, servicios y actividades solo para mayores.
+- En `data/curated.json`, `rep` evita que un plan sin coordenadas repita uno puesto a mano (se compara con su título, en minúsculas y sin tildes). `cambia` esconde un aviso general cuando la agenda ya trae al menos 3 planes concretos que encajan.
 - Si una fuente falla una noche, se conservan sus eventos de la noche anterior (quitando los que ya pasaron).
 - Los miradores, las zonas de picnic, los skateparks y las fuentes se descargan de OpenStreetMap. Si el servidor falla, o si llega menos de la mitad que la noche anterior, se conserva lo que había. `data/miradores.json` es solo la copia inicial.
 - Los planes fijos de `data/curated.json` (horarios de museos, bares, rutas…) **no se actualizan solos**: revísalos de vez en cuando.
