@@ -51,6 +51,11 @@ Si las dejas vacías, el botón no aparece.
 - El buscador pide que encajen todas las palabras, en cualquier orden. Entiende plurales, palabras parecidas («concierto jazz» encuentra jam sessions) y erratas. Para añadir palabras parecidas, busca `const SIN={` en `index.html`.
 - «Buscar en esta zona» deja en la lista solo lo que se ve en el mapa. Se quita con «Zona del mapa ✕», y elegir una zona en los filtros o pulsar «Cerca de mí» también la quita.
 
+## Bares y guardados
+
+- En Bares salen primero los planes puestos a mano y, después, los bares que más tienen de estas tres cosas: horario, web y terraza. Las terrazas son las que señala OpenStreetMap: si no consta, no quiere decir que no haya.
+- «Compartir mis guardados» crea un enlace con toda la lista (`#guardados=…`). No pasa por ningún servidor: los planes van en el propio enlace. Quien lo abre los ve aparte y elige si los añade a los suyos.
+
 ## Cómo funciona la actualización
 
 - Cada noche se descargan los eventos de los próximos 30 días y se juntan con los planes de `data/curated.json`.
