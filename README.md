@@ -46,6 +46,11 @@ Al final de `index.html`, busca `const CFG={repo:"",email:""};` y rellena **una*
 
 Si las dejas vacías, el botón no aparece.
 
+## Buscador y mapa
+
+- El buscador pide que encajen todas las palabras, en cualquier orden. Entiende plurales, palabras parecidas («concierto jazz» encuentra jam sessions) y erratas. Para añadir palabras parecidas, busca `const SIN={` en `index.html`.
+- «Buscar en esta zona» deja en la lista solo lo que se ve en el mapa. Se quita con «Zona del mapa ✕», y elegir una zona en los filtros o pulsar «Cerca de mí» también la quita.
+
 ## Cómo funciona la actualización
 
 - Cada noche se descargan los eventos de los próximos 30 días y se juntan con los planes de `data/curated.json`.
