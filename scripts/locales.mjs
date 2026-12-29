@@ -80,11 +80,12 @@ function web(t) {
   }
   return "";
 }
+const terraza = t => !!t.outdoor_seating && !/^(no|unknown|disused|closed)$/i.test(t.outdoor_seating); // yes, sidewalk, terrace, garden…
 const abierto = t => ["disused", "abandoned", "closed"].every(k => !t[k] || t[k] === "no") && !/^(private|no|members)$/.test(t.access || "")
   && !/^(closed|off)$/i.test(t.opening_hours || "") && !/^(closed|out_of_order|out_of_service)$/.test(t.operational_status || "");
 
 /** Convierte la respuesta de Overpass en { bar, disco }. Cada local es una fila:
- *  [id, "b" o "d", nombre, lat, lon, zona, municipio, dirección, horario en texto, horas por día o 0, web]
+ *  [id, "b" o "d", nombre, lat, lon, zona, municipio, dirección, horario en texto, horas por día o 0, web, 1 si es un bar con terraza]
  *  distritos: { nombre: [anillo, …] } de los distritos que la app distingue. */
 export function mapLocales(json, distritos) {
   const todos = json?.elements || [];
@@ -111,7 +112,7 @@ export function mapLocales(json, distritos) {
     const donde = calle ? calle + (num ? ", " + num : "") + (cerca && cerca !== mun ? ` (${cerca})` : "") : cerca ? "Cerca de " + cerca : "Sin dirección: usa «Cómo llegar»";
     const hrs = leerHorario(t.opening_hours), disco = t.amenity === "nightclub";
     out[disco ? "disco" : "bar"].push([e.type[0] + e.id, disco ? "d" : "b", nombre, ...ll, zona, mun, donde,
-      hrs ? textoHorario(hrs) : "", hrs && !dudoso(hrs) ? hrs : 0, web(t)]);
+      hrs ? textoHorario(hrs) : "", hrs && !dudoso(hrs) ? hrs : 0, web(t), ...(!disco && terraza(t) ? [1] : [])]);
   }
   for (const k of ["bar", "disco"]) out[k].sort((a, b) => a[2].localeCompare(b[2], "es") || a[0].localeCompare(b[0]));
   return out;
