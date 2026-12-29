@@ -208,6 +208,93 @@
   },
   {
    "type": "node",
+   "id": 167302343,
+   "lat": 40.409774,
+   "lon": -3.6932244,
+   "tags": {
+    "addr:housenumber": "125",
+    "addr:street": "Calle de Atocha",
+    "amenity": "nightclub",
+    "check_date": "2024-07-05",
+    "contact:instagram": "teatrokapitaloficial",
+    "email": "info@teatrokapital.com",
+    "live_music": "yes",
+    "name": "Teatro Kapital",
+    "opening_hours": "Su, We-Th 23:00-05:30; Fr-Sa 23:00-06:00",
+    "phone": "+34914202906",
+    "website": "https://teatrokapital.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12700360601,
+   "lat": 40.4171084,
+   "lon": -3.7063923,
+   "tags": {
+    "addr:housenumber": "11",
+    "addr:postcode": "28004",
+    "addr:street": "Calle Arenal",
+    "amenity": "nightclub",
+    "name": "Ochoymedio",
+    "opening_hours": "Fr-Sa 00:00-06:00",
+    "website": "https://ochoymedioclub.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1262044248,
+   "lat": 40.5540143,
+   "lon": -3.8996439,
+   "tags": {
+    "addr:housenumber": "2",
+    "addr:street": "Calle Rosa de Lima",
+    "amenity": "nightclub",
+    "check_date": "2026-08-14",
+    "email": "recepcion@grupolaflorida.es",
+    "name": "Flowers",
+    "opening_hours": "24/7",
+    "phone": "+34 916 30 47 77",
+    "website": "https://salaflowers.es/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 26065701,
+   "lat": 40.4276137,
+   "lon": -3.6962892,
+   "tags": {
+    "addr:city": "Madrid",
+    "addr:housenumber": "4",
+    "addr:postcode": "28004",
+    "addr:street": "Plaza de Santa Bárbara",
+    "amenity": "pub",
+    "name": "Gran Café Santander",
+    "opening_hours": "Mo-Fr 08:00-02:00; Sa,Su 09:30-02:00",
+    "outdoor_seating": "yes",
+    "phone": "+34 914 457295",
+    "source:name": "survey",
+    "website": "https://grancafesantander.com/",
+    "wheelchair": "limited"
+   }
+  },
+  {
+   "type": "node",
+   "id": 167302343
+  },
+  {
+   "type": "node",
+   "id": 12700360601
+  },
+  {
+   "type": "node",
+   "id": 1262044248
+  },
+  {
+   "type": "node",
+   "id": 26065701
+  },
+  {
+   "type": "node",
    "id": 2883421218
   },
   {
