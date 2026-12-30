@@ -59,6 +59,14 @@ Si las dejas vacías, el botón no aparece.
 - En Bares salen primero los planes puestos a mano y, después, los bares que más tienen de estas tres cosas: horario, web y terraza. Las terrazas son las que señala OpenStreetMap: si no consta, no quiere decir que no haya.
 - «Compartir mis guardados» crea un enlace con toda la lista (`#guardados=…`). No pasa por ningún servidor: los planes van en el propio enlace. Quien lo abre los ve aparte y elige si los añade a los suyos.
 
+## Ruta del día y Mi Madrid
+
+- «+ Mi ruta» junta hasta 8 planes. La app prueba todos los órdenes y elige el que menos tarda y llega a cada sitio en su horario (en los museos con franja gratis, cuenta la franja). Si se mueve una parada a mano, respeta ese orden hasta pulsar «Ponerla en el mejor orden».
+- Los minutos son aproximados: distancia en línea recta + 30 %, a 4,8 km/h. Los tramos de más de 4 km se cuentan en transporte, a ojo, con un enlace a Google Maps. El tiempo en cada sitio se cambia en la propia ruta; los valores de partida están en `const ESTAR=` de `index.html`.
+- «Compartir la ruta» crea un enlace (`#ruta=día~hora~planes`) que no pasa por ningún servidor.
+- «Mi Madrid» enseña en un mapa lo marcado como hecho y los retos. **Los retos se cambian** en `const RETOS=` de `index.html`.
+- Todo se guarda solo en el dispositivo: la ruta en `mg-dia` y lo hecho en `mg-v1` y `mg-hechos` (nombre y sitio de cada plan hecho, porque los eventos pasados desaparecen de los datos).
+
 ## Idiomas, bienvenida y accesibilidad
 
 - La app sale en español si el navegador está en español, catalán, gallego o euskera, y en inglés en los demás casos. Se cambia en Ajustes (la rueda de arriba). El inglés cubre menús y botones; los textos de cada plan siguen en español.
