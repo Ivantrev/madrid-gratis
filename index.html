@@ -58,13 +58,12 @@ button{-webkit-tap-highlight-color:transparent}
 .pill svg{display:none}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-.more{border-bottom:1px solid var(--line);background:var(--card)}
-.more .wrap{padding-top:22px;padding-bottom:22px;display:grid;gap:20px}
-.more h2{font-size:1.375rem;margin-bottom:10px}
 .tags{display:flex;flex-wrap:wrap;gap:8px}
-.more select,.more input[type=date]{min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:1rem;width:100%;max-width:320px}
+.dlg .tags .pill{min-height:44px;font-size:.875rem}
+.dlg .tags .pill:disabled{opacity:.45;cursor:default}
 .sw{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
-.sw input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.sw input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.sw .small{display:block}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .linkbtn{background:none;border:0;color:var(--acc);font-weight:600;cursor:pointer;padding:8px 0;min-height:44px;justify-self:start;text-decoration:underline;text-underline-offset:4px}
 
@@ -201,6 +200,15 @@ html[data-letra=grande]{font-size:120%}html[data-letra=enorme]{font-size:140%}
 .bvf .sig{background:var(--pri);color:var(--prit)}
 .pts{display:flex;gap:7px}.pts i{width:8px;height:8px;border-radius:50%;background:var(--line)}.pts i.on{background:var(--acc)}
 /* ruta del día y Mi Madrid */
+/* filtros: la cabecera y el botón con el número de planes no se mueven al bajar */
+#filtros .dlgb{padding-top:0;padding-bottom:0}
+#filtros .dlgh{position:sticky;top:0;z-index:1;margin:0 -24px;padding:16px 24px 10px;background:var(--card)}
+#filtros .pie{position:sticky;bottom:0;display:flex;gap:10px;margin:0 -24px;padding:12px 24px max(14px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+#filtros .pie .btn{flex:1}#filtros .pie #reset{flex:0 1 auto;width:auto;border-color:var(--line)}
+#filtros .btn:disabled{opacity:.6;cursor:default}
+#filtros .bloque{display:grid;gap:8px}
+#filtros select,#filtros input[type=date]{min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:1rem;width:100%}
+#filtros h3+.sw{margin-top:-4px}
 .dlg.ancho{width:min(100%,600px)}
 .dlg h3{font:600 1rem/1.4 Inter,system-ui,sans-serif;letter-spacing:0}
 .rdop{display:flex;flex-wrap:wrap;gap:10px 18px}
@@ -272,6 +280,10 @@ html{scroll-padding-top:130px;scroll-padding-bottom:calc(var(--tabs) + 12px)}
 .busca .sky{height:72px;z-index:-1}
 body[data-tab=mapa] .bar .wrap{padding-top:12px}
 .bar .row{margin:0 -22px;padding:2px 22px}
+#puestos .pill{min-height:40px;border-color:var(--acc);color:var(--acc);background:var(--card);font-weight:600}
+#puestos .todo{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:4px}
+.empty .hacts{justify-content:center;margin-top:18px;font-family:Inter,system-ui,sans-serif}
+#puestos .cx{margin-left:8px;font-weight:400}
 .search{display:flex;gap:8px}
 .search input,.tbtn{min-height:48px;border:0;border-radius:999px;background:var(--card);font-size:1rem}
 .search input{flex:1;padding:8px 18px}.search input::placeholder{color:var(--mut);opacity:1}
@@ -285,7 +297,7 @@ body[data-tab=mapa] .bar .wrap{padding-top:12px}
 .tipos i{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--suave);color:var(--acc)}
 .tipos svg{width:25px;height:25px}
 .tipos [aria-pressed=true]{font-weight:700}.tipos [aria-pressed=true] i{background:var(--acc);color:var(--bg)}
-#days .quita{border-color:var(--ink);max-width:70vw;overflow:hidden;text-overflow:ellipsis}
+#days .filt{background:var(--card);border-color:var(--ink);font-weight:600}#days .filt .n{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:8px;border-radius:999px;background:var(--acc);color:var(--bg);font-size:.6875rem}
 .sels{display:flex;justify-content:space-between;gap:8px;margin:0 -8px;border-bottom:1px solid var(--line)}
 .sels select{flex:0 1 auto;max-width:56%;min-height:46px;padding:8px;border:0;border-radius:10px;background:transparent;color:var(--acc);font-size:.875rem;font-weight:600;text-overflow:ellipsis;cursor:pointer}
 .sels option{background:var(--card);color:var(--ink)}
@@ -341,7 +353,8 @@ footer .wrap{padding-top:22px;padding-bottom:calc(var(--tabs) + 24px)}
 body[data-tab=mapa] main .wrap{padding-top:4px}
 .mapbox{margin:0 -22px;border-width:1px 0;border-radius:0}
 #map{width:100%;height:max(300px,calc(100dvh - 60px - 68px - var(--tabs) - 112px));background:light-dark(#e3eaf2,#e3eaf2)}
-#mappanel{margin-top:12px;scroll-margin-top:140px}
+body[data-puestos] #map{height:max(260px,calc(100dvh - 60px - 68px - 52px - var(--tabs) - 112px))}
+#mappanel{margin-top:12px;scroll-margin-top:140px}body[data-puestos] #mappanel{scroll-margin-top:192px}
 .ph{margin-bottom:10px}
 @media (min-width:920px){
   :root{--tabs:0px}
@@ -421,32 +434,13 @@ body[data-tab=mapa] main .wrap{padding-top:4px}
   <div class="wrap">
     <div class="busca" data-en="explorar"><div class="search">
       <input id="q" type="search" placeholder="Busca: jazz, belén…" aria-label="Buscar">
-      <button class="tbtn" id="morebtn" aria-expanded="false" aria-controls="more">Filtros<span class="n" id="nf" hidden></span></button></div>
+      <button class="tbtn" id="morebtn" data-filtros="1" aria-haspopup="dialog">Filtros<span class="n" id="nf" hidden></span></button></div>
       <svg class="sky" viewBox="100 20 940 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#silueta"/></svg>
     </div>
     <div class="row" id="days" role="group" aria-label="Cuándo"></div>
+    <div class="row" id="puestos" role="group" aria-label="Filtros puestos" hidden></div>
   </div>
 </nav>
-
-<section class="more" id="more" aria-label="Filtros" data-en="explorar" hidden>
-  <div class="wrap">
-    <label class="sw"><input type="checkbox" id="onlyfree" checked> Solo planes gratis (quita la marca para ver también planes de pago: conciertos, teatro, pistas de hielo…)</label>
-    <label class="sw"><input type="checkbox" id="adult"> Sin planes infantiles: oculta talleres para niños, ludotecas, cuentacuentos y títeres</label>
-    <label class="sw"><input type="checkbox" id="student"> Tengo carné de estudiante (18–25 años): cuenta los museos que me salen gratis todo el día</label>
-    <div>
-      <h2>Lo que buscas</h2>
-      <div class="tags" id="tagbox" role="group" aria-label="Características"></div>
-      <div class="small" style="margin-top:6px">Se muestran los planes que cumplen todas las características marcadas.</div>
-    </div>
-    <div><h2>A qué hora</h2><div class="tags" id="horabox" role="group" aria-label="Hora del día"></div>
-      <div class="small" style="margin-top:6px">Los sitios y eventos sin horario conocido no salen al elegir una hora.</div></div>
-    <div class="grid2">
-      <div><h2><label for="zona">Zona</label></h2><select id="zona"></select></div>
-      <div><h2><label for="fecha">Un día concreto</label></h2><input type="date" id="fecha" min="2026-12-24" max="2027-01-31"></div>
-    </div>
-    <button class="linkbtn" id="reset">Quitar todos los filtros</button>
-  </div>
-</section>
 
 <main id="main" tabindex="-1">
   <div class="wrap">
@@ -510,6 +504,25 @@ body[data-tab=mapa] main .wrap{padding-top:4px}
     <div class="hacts"><button id="ajver">Cómo funciona la app</button></div>
     <p class="small">Estos ajustes se guardan solo en este dispositivo.</p>
     <p class="small legal"><a data-legal="privacidad" href="privacidad.html">Privacidad</a><a data-legal="fuentes" href="fuentes.html">Fuentes y licencias</a></p>
+  </div>
+</dialog>
+
+<dialog class="dlg ancho" id="filtros" aria-labelledby="fit">
+  <div class="dlgb">
+    <div class="dlgh"><h2 id="fit" tabindex="-1">Filtros</h2><button class="x" data-cierraf="1" aria-label="Cerrar">×</button></div>
+    <div class="grid2">
+      <div class="bloque"><h3><label for="ftipo">Tipo de plan</label></h3><select id="ftipo"></select></div>
+      <div class="bloque"><h3><label for="zona">Zona</label></h3><select id="zona"></select></div>
+    </div>
+    <div class="bloque"><h3 id="fpr">Precio</h3><div class="tags" id="preciobox" role="group" aria-labelledby="fpr"></div>
+      <label class="sw"><input type="checkbox" id="student"><span>Tengo carné de estudiante<span class="small">De 18 a 25 años: cuenta tus museos gratis.</span></span></label></div>
+    <div class="bloque"><h3 id="fqu">Con quién</h3><div class="tags" id="quienbox" role="group" aria-labelledby="fqu"></div></div>
+    <div class="bloque"><h3 id="fho">Hora</h3><div class="tags" id="horabox" role="group" aria-labelledby="fho"></div>
+      <div class="small" id="horanota">No salen los planes sin horario conocido.</div></div>
+    <div class="bloque"><h3><label for="fecha">Un día concreto</label></h3><input type="date" id="fecha"></div>
+    <div class="bloque"><h3 id="fca">Que sea…</h3><div class="tags" id="tagbox" role="group" aria-labelledby="fca"></div></div>
+    <div class="pie"><button class="btn" id="reset">Quitar todo</button><button class="btn pri" id="verf" data-cierraf="ver"></button></div>
+    <div class="sr" id="vozf" role="status"></div>
   </div>
 </dialog>
 
@@ -598,6 +611,7 @@ let DATA=[],REF=[],META={},PORID=new Map();
 const S={tab:"hoy",view:"lista",student:false,cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,fav:[],done:[],list:"",hora:"",adult:false,hits:[],area:null};
 const LS="mg-v1";
 try{const s=JSON.parse(localStorage.getItem(LS)||"{}");for(const k of["cat","tags","zona","free","fav","done","student","adult"])if(s[k]!==undefined)S[k]=s[k]}catch(e){}
+if(S.tags.includes("ninos"))S.adult=false; /* se elige una cosa o la otra */
 if(S.cat==="fav"||S.cat==="done")S.cat="todo"; /* antes eran categorías; ahora están en «Lo mío» */
 /* ---------- secciones ----------
  Explorar y Mapa comparten filtros. «Lo mío» usa la misma lista sin ninguno: mientras está abierta, los de Explorar esperan en EXP. */
@@ -776,7 +790,7 @@ function calendar(id,day){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download="plan.ics";
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
-const HORAS={man:["06:00","14:00",N("Mañana (antes de las 14 h)")],tar:["14:00","20:00",N("Tarde (14 a 20 h)")],noc:["20:00","24:00",N("Noche (desde las 20 h)")]};
+const HORAS={man:["06:00","14:00",N("Antes de las 14 h")],tar:["14:00","20:00",N("De 14 a 20 h")],noc:["20:00","24:00",N("Desde las 20 h")]};
 function enHora(it,ds){
   const [ini,fin]=HORAS[S.hora];
   const dias=it.k==="evento"?(ds||it.d).filter(x=>it.d.includes(x)&&x>=iso(today())):(ds||[iso(today())]).filter(x=>openOn(it,[x])&&!festivoSinDato(it,x));
@@ -846,7 +860,66 @@ function cuandoPick(x,ds){
   return pre+(gr?T("Gratis")+" ":"")+h[0]+"–"+h[1];
 }
 let HOY={ds:"",lista:[]};
-const cuantos=o=>{const g={...S};Object.assign(S,SINF(),o);const n=agrupar(filtered()).length;Object.assign(S,g);return n};
+/* hace la cuenta con los filtros de o y los deja como estaban */
+const con=(o,f)=>{const g={...S};Object.assign(S,o);try{return f()}finally{Object.assign(S,g)}};
+const cuenta1=()=>agrupar(DATA.filter(filtro())).length;
+const cuantos=o=>con({...SINF(),...o},cuenta1);
+const hay=o=>con(o,()=>DATA.some(filtro()));
+/* ---------- filtros puestos ----------
+ [clave, texto, cómo se quita]. Salen siempre a la vista bajo los días, en Explorar y en Mapa, y cada uno se quita tocándolo */
+const TAGF={estudiantes:N("Gratis para estudiantes"),noche:N("Planes nocturnos")}; /* más cortos o claros que en la ficha */
+const tagF=g=>T(TAGF[g]||TAGN[g]);
+const zonaF=z=>z==="@cap"?T("Solo Madrid capital"):z==="@com"?T("Solo fuera de la capital"):T(z);
+const puestos=()=>[
+  S.cat!=="todo"&&["cat",T(CATS.find(c=>c[0]===S.cat)[1]),{cat:"todo"}],
+  lista()&&["list",T(lista()[1]),{list:""}],
+  S.tab==="mapa"&&S.q.trim()&&["q",`«${S.q.trim()}»`,{q:""}], /* en Explorar ya se ve en el buscador */
+  S.area&&["area",T("Zona del mapa"),{area:null}],
+  S.zona&&["zona",zonaF(S.zona),{zona:""}],
+  S.date&&["date",fmt(S.date),{date:""}],
+  S.hora&&["hora",T(HORAS[S.hora][2]),{hora:""}],
+  !S.free&&["free",T("También de pago"),{free:true}],
+  S.adult&&["adult",T("Sin planes infantiles"),{adult:false}],
+  ...S.tags.map(g=>["tag-"+g,tagF(g),{tags:S.tags.filter(x=>x!==g)}])].filter(Boolean);
+/* cuando no sale nada: qué filtro quitar para que salga algo. Cuentan también el día y lo buscado */
+const quitables=()=>[...puestos().filter(x=>x[0]!=="q"&&x[0]!=="free"),
+  S.day!=="any"&&!S.date&&["day",T(DAYS.find(d=>d[0]===S.day)[1]),{day:"any"}],S.q.trim()&&["q",`«${S.q.trim()}»`,{q:""}]].filter(Boolean);
+function quitaFiltro(k){
+  const x=[...puestos(),...quitables()].find(y=>y[0]===k);if(!x)return;
+  if(k==="list"&&S.list==="enviada")cierraEnviada();else Object.assign(S,x[2]);
+  if(k==="q")$("q").value="";
+}
+function vacioF(){
+  const l=quitables().map(x=>[x[0],x[1],con(x[2],cuenta1)]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2]).slice(0,3);
+  return`<div class="empty">${T("Ningún plan cumple todos estos filtros.")}<div class="hacts">${l.map(([k,t,n])=>`<button data-quita="${esc(k)}">${esc(T("Sin {f}",{f:t[0]==="«"?t:"«"+t+"»"}))} · ${n===1?T("1 plan"):T("{n} planes",{n})}</button>`).join("")}<button data-reset="1">${T("Quitar todo")}</button></div></div>`;
+}
+/* el panel: solo se calcula abierto. Lo que no daría ningún plan sale apagado */
+function pintaFiltros(op){
+  if(!$("filtros").open)return;
+  const p1=(v,l,on,attr,no)=>`<button class="pill" ${attr}="${esc(v)}" aria-pressed="${on}"${no&&!on?" disabled":""}>${esc(l)}</button>`;
+  const nin=S.tags.includes("ninos"),sinN=S.tags.filter(g=>g!=="ninos");
+  $("ftipo").innerHTML=$("cats").innerHTML;$("ftipo").value=S.cat;
+  $("preciobox").innerHTML=p1("1",T("Solo gratis"),S.free,"data-gratis")+p1("",T("También de pago"),!S.free,"data-gratis");
+  $("quienbox").innerHTML=[["",T("Da igual"),!nin&&!S.adult,{tags:sinN,adult:false}],["ninos",T("Con niños"),nin,{tags:[...sinN,"ninos"],adult:false}],["sin",T("Sin planes infantiles"),!nin&&S.adult,{tags:sinN,adult:true}]].map(([v,l,on,o])=>p1(v,l,on,"data-quien",!hay(o))).join("");
+  $("horabox").innerHTML=p1("",T("Cualquier hora"),!S.hora,"data-hora")+Object.entries(HORAS).map(([v,h])=>p1(v,T(h[2]),S.hora===v,"data-hora",!hay({hora:v}))).join("");
+  $("horanota").hidden=!S.hora;
+  $("tagbox").innerHTML=TAGS.filter(t=>t[0]!=="ninos").map(([v])=>p1(v,tagF(v),S.tags.includes(v),"data-tag",!hay({tags:[...S.tags,v]}))).join("");
+  $("student").checked=S.student;
+  $("fecha").min=iso(today());$("fecha").max=META.until>iso(today())?META.until:"";$("fecha").value=S.date;
+  const z=v=>{const n=con({zona:v,area:null},cuenta1);return`<option value="${esc(v)}"${S.zona===v?" selected":""}${n||S.zona===v?"":" disabled"}>${esc(v?zonaF(v):T("Todas las zonas"))} (${n})</option>`};
+  $("zona").innerHTML=z("")+z("@cap")+z("@com")+`<optgroup label="${T("Madrid capital")}">${ZONAS.map(z).join("")}</optgroup><optgroup label="${T("Comunidad de Madrid")}">${ZCOM.map(z).join("")}</optgroup>`;
+  $("reset").disabled=!puestos().length&&S.day==="any"&&!S.q.trim();
+}
+function pintaVer(n,mapa){
+  $("verf").disabled=!n;
+  $("verf").textContent=!n?T("Ningún plan"):n===1?T("Ver 1 plan"):mapa?T("Ver {n} en el mapa",{n}):T("Ver {n} planes",{n});
+}
+function abreFiltros(){const d=$("filtros");if(!d.open)d.showModal();render();d.scrollTop=0;enfoca($("fit"))}
+/* al cerrar se vuelve al botón de filtros o, con «Ver planes», al principio de la lista */
+function cierraFiltros(ver){
+  $("filtros").close();
+  if(ver&&S.tab==="explorar"){enfoca($("title"));scrollTo({top:$("title").getBoundingClientRect().top+scrollY-document.querySelector("nav.bar").offsetHeight-72,behavior:calma()})}
+}
 function pintaHoy(){
   if(!DATA.length)return;
   let ds=iso(today()),r=propuestas(ds,5);
@@ -900,10 +973,11 @@ function novedades(){
 }
 const datos=it=>[it.conh&&T("Horario"),it.web&&T("Web"),it.terraza&&T("Terraza")].filter(Boolean);
 const SUELTO=it=>it.k==="fuente"||it.local; /* fuentes, bares y discotecas de OpenStreetMap */
-function filtered(){
-  const ds=dayRange(),t=iso(today()),q=busca(),a=S.area;
+/* dice si un plan cumple los filtros puestos */
+function filtro(){
+  const ds=dayRange(),t=iso(today()),q=busca(),a=S.area,gratis=S.free&&!sinGratis(S.cat); /* una vez, no en cada plan */
   const mios=S.cat==="fav"||S.cat==="done"||S.list==="enviada",l=lista(); /* en «mis planes» y en lo que te envían no se ocultan los pasados ni los de pago */
-  const r=DATA.filter(it=>{
+  return it=>{
     if(q&&!q.has(it))return false;
     if(a&&!enArea(it,a))return false;
     if(SUELTO(it)&&!mios&&S.cat!==it.k)return false; /* son miles: solo salen en su categoría */
@@ -914,7 +988,7 @@ function filtered(){
     else if(S.cat==="done"){if(!S.done.includes(it.id))return false}
     else if(S.cat==="navidad"){if(!it.c.includes("navidad"))return false}
     else if(S.cat!=="todo"&&it.k!==S.cat)return false;
-    if(!mios&&S.free&&(it.pr==="pago"||it.pr==="consulta")&&!sinGratis(S.cat))return false;
+    if(!mios&&gratis&&(it.pr==="pago"||it.pr==="consulta"))return false;
     if(S.zona==="@cap"){if(it.mun!=="Madrid")return false}else if(S.zona==="@com"){if(it.mun==="Madrid")return false}else if(S.zona&&it.z!==S.zona)return false;
     if(S.tags.some(g=>!it.g.includes(g)))return false;
     if(S.adult&&S.cat!=="fav"&&S.cat!=="done"&&esInfantil(it))return false;
@@ -922,7 +996,10 @@ function filtered(){
     if(S.day==="ahora"&&!S.date&&nowState(it).k!=="open")return false;
     if(S.hora&&!enHora(it,ds))return false;
     return true;
-  });
+  };
+}
+function filtered(){
+  const q=busca(),r=DATA.filter(filtro());
   const nq=(a,b)=>q?q.get(b)-q.get(a):0; /* al buscar, lo más parecido primero */
   if(S.cat==="fuente")return q?r.sort(nq):r; /* ya vienen ordenadas por nombre */
   if(S.cat==="bar"||S.cat==="disco"){ /* primero los planes puestos a mano y luego los que traen más datos; en bares, cuántos tienen de horario, web y terraza. El resto ya viene por nombre */
@@ -1149,7 +1226,7 @@ function conFoco(pinta,si_no){
 const calma=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
 /* lo que ha cambiado, dicho en voz alta por el lector de pantalla (sin verse) */
 let dicho="",tvoz=0;
-function anuncia(t){clearTimeout(tvoz);tvoz=setTimeout(()=>{if(t!==dicho){dicho=t;$("voz").textContent=t}},700)}
+function anuncia(t){clearTimeout(tvoz);tvoz=setTimeout(()=>{if(t!==dicho){dicho=t;$($("filtros").open?"vozf":"voz").textContent=t}},700)}
 let limit=30,lastKey="";
 const fichas=r=>r.slice(0,limit).map(card).join("")+(r.length>limit?`<button class="moreb" id="vermas">${T("Ver más ({n} restantes)",{n:r.length-limit})}</button>`:"");
 const render=()=>conFoco(pintaTodo,cabeza());
@@ -1165,15 +1242,12 @@ function pintaTodo(){
   $("tipos").innerHTML=["evento",hayNavidad()?"navidad":"expo","museo","parque","bar","pueblo","ruta","mirador"].map(v=>`<button data-cat="${v}" aria-pressed="${S.cat===v}"><i>${svgI(CATI[v])}</i>${esc(T(CATS.find(c=>c[0]===v)[1]))}</button>`).join("");
   {const pl=S.list;S.list="nuevo";const nn=NUEVO.size?agrupar(filtered()).length:0;S.list=pl;
   $("lists").innerHTML=op("",T("Listas"),!S.list)+LISTAS.filter(l=>l[0]==="enviada"?ENVIADA.ids.length:l[0]!=="nuevo"||nn).map(([v,n])=>op(v,T(n)+(v==="nuevo"?" ("+nn+")":v==="enviada"?" ("+ENVIADA.ids.length+")":""),S.list===v)).join("")}
-  /* en el mapa no se ven los filtros de Explorar: se dice cuáles hay puestos */
-  const puestos=S.tab==="mapa"?[S.cat!=="todo"&&T(CATS.find(c=>c[0]===S.cat)[1]),lista()&&T(lista()[1]),S.q.trim()&&`«${S.q.trim()}»`,...S.tags.map(g=>T(TAGN[g])),S.zona&&(S.zona==="@cap"?T("Solo Madrid capital"):S.zona==="@com"?T("Solo fuera de la capital"):T(S.zona)),S.hora&&T(HORAS[S.hora][2])].filter(Boolean).join(", "):"";
-  $("days").innerHTML=(puestos?`<button class="pill quita" data-reset="1" aria-label="${esc(T("Quitar filtros")+": "+puestos)}">✕ ${esc(puestos)}</button>`:"")+`<button class="pill near" data-near="1" aria-pressed="${near}">${T("Cerca de mí")}</button>`+(S.area?`<button class="pill" data-noarea="1" aria-pressed="true" aria-label="${T("Quitar la zona del mapa")}">${T("Zona del mapa")} ✕</button>`:"")+DAYS.map(([v,l])=>pill(v,T(l),!S.date&&S.day===v,"data-day")).join("")+(S.date?pill("date",fmt(S.date),true,"data-day"):"");
-  $("tagbox").innerHTML=TAGS.map(([v,l])=>pill(v,T(l),S.tags.includes(v),"data-tag")).join("");
-  $("horabox").innerHTML=Object.entries(HORAS).map(([v,h])=>pill(v,T(h[2]),S.hora===v,"data-hora")).join("");
-  $("onlyfree").checked=S.free;$("student").checked=S.student;$("adult").checked=S.adult;$("zona").value=S.zona;$("fecha").value=S.date;
-  const nf=S.tags.length+(S.zona?1:0)+(S.free?0:1)+(S.date?1:0)+(S.student?1:0)+(S.hora?1:0)+(S.adult?1:0);
-  $("nf").hidden=!nf;$("nf").innerHTML=`${nf}<span class="sr"> ${T("puestos")}</span>`;
   if(DATA.length&&S.tab!=="mio"&&!cats().some(c=>c[0]===S.cat))S.cat="todo";
+  const enF=S.tab==="explorar"||S.tab==="mapa",ps=enF?puestos():[],nf=ps.filter(x=>x[0]!=="q").length,num=nf?`<span class="n">${nf}<span class="sr"> ${T("puestos")}</span></span>`:"";
+  $("days").innerHTML=(S.tab==="mapa"?`<button class="pill filt" data-filtros="1" aria-haspopup="dialog">${T("Filtros")}${num}</button>`:"")+`<button class="pill near" data-near="1" aria-pressed="${near}">${T("Cerca de mí")}</button>`+DAYS.map(([v,l])=>pill(v,T(l),!S.date&&S.day===v,"data-day")).join("");
+  $("puestos").innerHTML=ps.map(([k,t])=>`<button class="pill" data-quita="${esc(k)}" aria-label="${esc(T("Quitar {f}",{f:t}))}">${esc(t)}<span class="cx" aria-hidden="true">✕</span></button>`).join("")+(ps.length>1?`<button class="pill todo" data-reset="1">${T("Quitar todo")}</button>`:"");
+  $("puestos").hidden=!ps.length;document.body.toggleAttribute("data-puestos",ps.length>0);
+  $("nf").hidden=!nf;$("nf").innerHTML=`${nf}<span class="sr"> ${T("puestos")}</span>`;
   let r=filtered();
   if(S.list==="acaba"){const fin=it=>it.to||it.d[it.d.length-1];r.sort((a,b)=>fin(a).localeCompare(fin(b)))}
   if(near)r.sort((a,b)=>km(a)-km(b));
@@ -1188,7 +1262,8 @@ function pintaTodo(){
   const isMap=S.view==="mapa";
   const key=JSON.stringify([S.tab,PARTE,near,S.list,S.hora,S.adult,S.cat,S.day,S.date,S.q,S.tags,S.zona,S.free,S.hits,S.area]);
   if(key!==lastKey){lastKey=key;limit=30}
-  if(isMap){let base=todos;if(S.area){const a=S.area;S.area=null;base=filtered();S.area=a}ZONA={r,g:GRUPOS,sin:base.some(it=>!it.ll)};drawMap(base)} /* el mapa enseña todos los puntos; la zona solo recorta la lista */
+  let nver=r.length;
+  if(isMap){let base=todos;if(S.area)base=con({area:null},filtered);nver=agrupar(base).filter(it=>it.ll).length;ZONA={r,g:GRUPOS,sin:base.some(it=>!it.ll)};drawMap(base)} /* el mapa enseña todos los puntos; la zona solo recorta la lista */
   const nota=lista()?lista()[3]():S.cat==="disco"?T("El precio de la entrada no consta: míralo en la web de cada sala.")+(near?"":" "+T("Pulsa «Cerca de mí» para ver las más próximas.")):S.cat==="bar"&&!near?T("Pulsa «Cerca de mí» o abre el mapa para ver los más próximos."):S.free&&sinGratis(S.cat)?T("Aquí no hay planes gratis: te enseño los de pago."):S.cat==="fuente"&&!near?T("Pulsa «Cerca de mí» o abre el mapa para ver las más próximas."):"";
   const suelta=["bar","disco","fuente"].includes(S.cat),fix=busca()&&r.length?BUSCA.fix.map(f=>[f.t,f[suelta?"l":"n"]]).filter(f=>f[1]):[];
   const mas=busca()&&S.cat==="todo"&&!S.list?["bar","disco","fuente"].filter(c=>cuenta[c]):[]; /* no salen en «Todo» porque son miles */
@@ -1200,7 +1275,8 @@ function pintaTodo(){
     +(env?(ENVIADA.ids.every(id=>S.fav.includes(id))?`<button disabled>✓ ${T("Ya en tus guardados")}</button>`:`<button class="sorp" data-env="guardar">${ENVIADA.ids.length>1?T("Guardar todos"):T("Guardar")}</button>`)+`<button data-env="cerrar">${T("Cerrar la lista")}</button>`:"");
   $("listacts").hidden=!env;$("aviso").textContent=aviso;
   if(aviso)$("sub").textContent=aviso;else if(near)$("sub").textContent=T("Del más cercano al más lejano (en línea recta)");
-  if(S.tab==="mio")pintaMios(r);else $("list").innerHTML=isMap||S.tab==="hoy"?"":r.length?fichas(r):`<div class="empty">${T("No hay planes con estos filtros. Prueba a quitar alguna característica o a cambiar de día.")}<br><button class="linkbtn" data-reset="1">${T("Quitar filtros")}</button></div>`;
+  if(S.tab==="mio")pintaMios(r);else $("list").innerHTML=isMap||S.tab==="hoy"?"":r.length?fichas(r):vacioF();
+  if(enF){pintaFiltros();pintaVer(nver,isMap)}
   if(S.tab==="hoy")pintaHoy();
   save();
   if(DATA.length&&S.tab!=="hoy")anuncia(S.tab==="mio"?$("partes").querySelector("[aria-pressed=true]").textContent:$("title").textContent+". "+$("sub").textContent);
@@ -1255,7 +1331,7 @@ function panel(groups){
   const n=ZONA.r.length;GRUPOS=!gr&&S.area?ZONA.g:{};
   $("mappanel").innerHTML=gr?`${S.area?`<button class="linkbtn" data-zona="lista">← ${T("Volver a la lista de la zona")} (${n})</button>`:""}<div class="ph">${gr.items.length>1?T("{n} planes en este sitio",{n:gr.items.length}):T("En este sitio")}</div><div class="list">${gr.items.map(card).join("")}</div>`
     :S.area?`<div class="ph">${n?n>1?T("{n} planes en esta zona",{n}):T("1 plan en esta zona"):T("Nada en esta zona")}</div>${n?"":`<div class="empty">${S.q||S.cat!=="todo"||S.tags.length?T("Mueve o aleja el mapa y vuelve a buscar, o quita algún filtro."):T("Mueve o aleja el mapa y vuelve a buscar.")}</div>`}${ZONA.sin?`<div class="small" style="margin:8px 0 12px">${T("Los planes sin ubicación en el mapa no salen aquí.")}</div>`:""}<div class="list">${fichas(ZONA.r)}</div>`
-    :(Object.keys(groups).length?"":`<div class="empty">${T("No hay planes con estos filtros.")}</div>`);
+    :(Object.keys(groups).length?"":lastR.length?`<div class="empty">${T("Los planes sin ubicación en el mapa no salen aquí.")}</div>`:vacioF());
 }
 function drawMap(r){
   lastR=r;initMap();lmap.invalidateSize();
@@ -1279,19 +1355,18 @@ $("zcen").addEventListener("click",()=>lmap.setView(CEN,13));
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)irA(b.dataset.tab)});
 $("cats").addEventListener("change",e=>{S.cat=e.target.value;S.list="";render()});
 $("lists").addEventListener("change",e=>{if(S.list==="enviada")quitaHash();Object.assign(S,{list:e.target.value,cat:"todo",day:"any",date:"",hits:[]});render()});
-function ponZonas(){
-  const op=z=>`<option value="${esc(z)}">${esc(T(z))}</option>`;
-  $("zona").innerHTML=`<option value="">${T("Toda la Comunidad")}</option><option value="@cap">${T("Solo Madrid capital")}</option><option value="@com">${T("Solo fuera de la capital")}</option><optgroup label="${T("Madrid capital")}">${ZONAS.map(op).join("")}</optgroup><optgroup label="${T("Comunidad de Madrid")}">${ZCOM.map(op).join("")}</optgroup>`;
-}
-ponZonas();
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.closest("dialog"))return;
+  const dl=b.closest("dialog");if(dl&&dl.id!=="filtros")return;
   if(b.dataset.near){toggleNear()}
   else if(b.dataset.zona==="buscar"){S.area=vista();S.zona="";sel=null;render()}
   else if(b.dataset.zona==="ver"){sel=null;render();enfoca($("mappanel"));$("mappanel").scrollIntoView({block:"start",behavior:calma()})}
   else if(b.dataset.zona==="lista"){sel=null;render()}
-  else if(b.dataset.noarea){S.area=null;render()}
+  else if(b.dataset.filtros){abreFiltros()}
+  else if(b.dataset.cierraf){cierraFiltros(b.dataset.cierraf==="ver")}
+  else if(b.dataset.quita){const chip=b.closest("#puestos");quitaFiltro(b.dataset.quita);render();if(chip)enfoca($("puestos").querySelector("button")||document.querySelector(S.tab==="mapa"?"#days [data-filtros]":"#morebtn"))}
+  else if(b.dataset.gratis!==undefined){S.free=!!b.dataset.gratis;render()}
+  else if(b.dataset.quien!==undefined){const v=b.dataset.quien;S.adult=v==="sin";S.tags=[...S.tags.filter(g=>g!=="ninos"),...(v==="ninos"?[v]:[])];render()}
   else if(b.dataset.share){share(b.dataset.share,b)}
   else if(b.dataset.sharefav){shareFav(b)}
   else if(b.dataset.env==="todo"){Object.assign(S,{tags:[],zona:"",adult:false});verEnviada()}
@@ -1306,22 +1381,22 @@ document.addEventListener("click",e=>{
   else if(b.dataset.dlg){if(openId)closeDetail();b.dataset.dlg==="ruta"?abreRuta():abreMio()}
   else if(b.dataset.cal){calendar(b.dataset.cal,$("calday").value)}
   else if(b.dataset.cat){S.cat=S.cat===b.dataset.cat?"todo":b.dataset.cat;S.list="";render()}
-  else if(b.dataset.day){if(b.dataset.day!=="date"){S.day=b.dataset.day;S.date=""}render()}
-  else if(b.dataset.hora){S.hora=S.hora===b.dataset.hora?"":b.dataset.hora;render()}
+  else if(b.dataset.day){S.day=b.dataset.day;S.date="";render()}
+  else if(b.dataset.hora!==undefined){S.hora=S.hora===b.dataset.hora?"":b.dataset.hora;render()}
   else if(b.dataset.go){openDetail(b.dataset.go,true);$("panel").scrollTop=0}
   else if(b.id==="sorp"){sorprende()}
   else if(b.id==="otras"){SEED++;pintaHoy()}
   else if(b.dataset.tag){const g=b.dataset.tag;S.tags=S.tags.includes(g)?S.tags.filter(x=>x!==g):[...S.tags,g];render()}
   else if(b.dataset.fav){const id=b.dataset.fav;S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];render()}
-  else if(b.dataset.reset||b.id==="reset"){Object.assign(S,{cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,list:"",hora:"",adult:false,hits:[],area:null});$("q").value="";render()}
+  else if(b.dataset.reset||b.id==="reset"){Object.assign(S,{cat:"todo",day:"any",date:"",q:"",tags:[],zona:"",free:true,list:"",hora:"",adult:false,hits:[],area:null});$("q").value="";render();if(b.id==="reset")enfoca($("fit"))}
 });
-$("morebtn").addEventListener("click",()=>{const m=$("more"),o=m.hidden;m.hidden=!o;$("morebtn").setAttribute("aria-expanded",o)});
+$("filtros").addEventListener("click",e=>{if(e.target===$("filtros"))cierraFiltros()});
+$("filtros").addEventListener("close",()=>{const a=document.activeElement;if(!a||a===document.body||!a.isConnected||a.closest("#filtros"))enfoca(document.querySelector(S.tab==="mapa"?"#days [data-filtros]":"#morebtn"))});
+$("ftipo").addEventListener("change",e=>{S.cat=e.target.value;S.list="";render()});
 let tq=0;
 $("q").addEventListener("input",e=>{S.q=e.target.value;clearTimeout(tq);tq=setTimeout(render,120)}); /* no en cada letra */
 $("q").addEventListener("focus",()=>{if(DATA.length)setTimeout(indexa,50)});
-$("onlyfree").addEventListener("change",e=>{S.free=e.target.checked;render()});
 $("student").addEventListener("change",e=>{S.student=e.target.checked;render()});
-$("adult").addEventListener("change",e=>{S.adult=e.target.checked;render()});
 $("zona").addEventListener("change",e=>{S.zona=e.target.value;if(S.zona)S.area=null;render()});
 $("fecha").addEventListener("change",e=>{S.date=e.target.value;render()});
 $("sorp").disabled=$("otras").disabled=true;$("list").innerHTML=`<div class="empty">${T("Cargando planes…")}</div>`;
@@ -1668,7 +1743,7 @@ function pintaAjustes(){conFoco(()=>{
 function ponIdioma(v){
   if(!Object.hasOwn(IDIOMAS,v))return;
   MG.idioma=v;LANG=v;LX=IDIOMAS[v];document.documentElement.lang=v;guardaAjustes();
-  BUSCA={q:"",de:null,r:null,fix:[]};aviso="";ponFijos();ponZonas();ponMeta();
+  BUSCA={q:"",de:null,r:null,fix:[]};aviso="";ponFijos();ponMeta();
   const w=getWx();if(w)showWx(w);
   if(DATA.length)render();
 }
