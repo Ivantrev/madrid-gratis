@@ -29,6 +29,7 @@ jobs:
         with:
           node-version: 22
       - name: Descargar agendas y regenerar data.json
+        if: github.event_name != 'push'   # al cambiar la app se publica ya, con los datos de la última noche
         env:
           TM_API_KEY: ${{ secrets.TM_API_KEY }}
         run: node scripts/update-data.mjs
