@@ -1137,6 +1137,8 @@ function reportLink(it){
   return"";
 }
 const MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+/* las webs de los locales las escribe cualquiera en OpenStreetMap: se enseña a dónde llevan antes de pulsar */
+const dominio=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return""}};
 const longDate=s=>{if(!s)return"";const t=new Date(s+"T12:00");return t.getDate()+" de "+MESL[t.getMonth()]+" de "+t.getFullYear()};
 function miniMap(it){return it.ll?`<div class="mini"><div id="minimap" role="img" aria-label="Ubicación de ${esc(it.t)}"></div></div>`:""}
 /* «Qué ver» de un pueblo: se numeran los sitios que se pueden poner en el mapa */
@@ -1191,7 +1193,7 @@ function openDetail(id,keep){
    ${it.n?`<div class="sec"><h3>Lo que conviene saber</h3><p>${esc(it.n)}</p></div>`:""}
    ${it.ver?"":miniMap(it)}
    <div class="chips">${it.g.map(g=>`<span>${esc(TAGN[g])}</span>`).join("")}</div>
-   <div class="pacts">${it.sinll===2?"":`<a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a>`}${/^https?:\/\//.test(it.web||"")?`<a href="${esc(it.web)}" target="_blank" rel="noopener">Web del local</a>`:""}<button data-share="${esc(it.id)}">Compartir</button>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">${it.osm?"Ver en OpenStreetMap":"Fuente oficial o noticia"}</a>`:""}</div>
+   <div class="pacts">${it.sinll===2?"":`<a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}Cómo llegar</a>`}${/^https?:\/\//.test(it.web||"")?`<a href="${esc(it.web)}" target="_blank" rel="noopener">Web del local (${esc(dominio(it.web))})</a>`:""}<button data-share="${esc(it.id)}">Compartir</button>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">${it.osm?"Ver en OpenStreetMap":"Fuente oficial o noticia"}</a>`:""}</div>
    <div class="mine"><button data-done="${esc(it.id)}" aria-pressed="${S.done.includes(it.id)}">${S.done.includes(it.id)?"✓ Ya lo he hecho":"Marcar como hecho"}</button>${calDay?`<label>Día <input type="date" id="calday" value="${calDay}" min="${t0}"></label><button data-cal="${esc(it.id)}">Añadir al calendario</button>`:""}</div>
    <div class="rev"><span>${it.ruta?"Comunidad de Madrid (CC BY 4.0), datos del":it.osm?"© colaboradores de OpenStreetMap (ODbL), descargado el":it.ficha?"Del listado municipal (CC BY 4.0), descargado el":"Datos comprobados el"} ${esc(longDate(it.rev||META.updated))}${it.auto?" · se actualiza cada noche":""}</span>${reportLink(it)?`<a href="${esc(reportLink(it))}" target="_blank" rel="noopener">¿Algo no cuadra? Avisar de un error</a>`:""}</div>
   </div>`;

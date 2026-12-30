@@ -14,6 +14,7 @@ App web instalable (PWA) con planes en Madrid y la Comunidad: gratis y de pago, 
 | `scripts/update-data.mjs` | El script que descarga las agendas y regenera `data.json` |
 | `scripts/osm.mjs` | Qué se pide a OpenStreetMap y cómo se filtra. **Aquí ocultas o renombras un mirador** |
 | `scripts/locales.mjs` | Cómo se preparan los bares y las discotecas. **Aquí ocultas un local** |
+| `scripts/csp.mjs` | Al publicar, limita qué código puede ejecutar la app y a qué servicios se conecta. **Si añades un servicio de internet nuevo, ponlo aquí** |
 | `data/distritos.json` | Límites de los distritos de Madrid, para el filtro de zona (copia fija) |
 | `.github/workflows/actualizar-datos.yml` | Lanza el script cada noche (04:17 en Madrid) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Para instalarla en el móvil y usarla sin conexión |
