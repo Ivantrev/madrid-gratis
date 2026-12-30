@@ -54,6 +54,7 @@ Si las dejas vacías, el botón no aparece.
 
 - **Hoy** (ideas para hoy), **Explorar** (buscador, filtros y lista), **Mapa** y **Lo mío** (guardados, ruta y hechos). En el móvil van en la barra de abajo; en el ordenador, a la izquierda. En `index.html`, el atributo `data-en` de cada bloque dice en qué secciones sale.
 - Explorar y Mapa comparten los filtros. En «Lo mío» no se aplican, y al volver a Explorar siguen como estaban.
+- «Filtros» abre un panel con tipo, zona, precio, con quién, hora, día y características. El botón de abajo dice cuántos planes salen, y las opciones que no darían ninguno se ven apagadas. Los filtros puestos quedan a la vista bajo los días y se quitan tocándolos. Si no sale nada, la app propone cuál quitar.
 
 ## Buscador y mapa
 
