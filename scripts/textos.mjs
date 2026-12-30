@@ -14,7 +14,7 @@ const usados = new Set();
 // en el código: T("…") y N("…")
 for (const m of html.matchAll(/\b[TN]\(("(?:[^"\\]|\\.)*")/g)) usados.add(JSON.parse(m[1]));
 // en el HTML fijo: los textos y las etiquetas para el lector de pantalla
-const fijo = html.slice(html.indexOf("<body>")).replace(/<(script|svg)\b[\s\S]*?<\/\1>/g, "")
+const fijo = html.slice(html.indexOf("<body")).replace(/<(script|svg)\b[\s\S]*?<\/\1>/g, "")
   .replace(/<(\w+)[^>]*translate="no"[^>]*>[\s\S]*?<\/\1>/g, "");
 for (const m of fijo.matchAll(/(?:aria-label|placeholder)="([^"]+)"/g)) usados.add(m[1]);
 for (const m of fijo.matchAll(/>([^<]+)</g)) usados.add(m[1].replace(/\s+/g, " ").trim());

@@ -50,6 +50,11 @@ Al final de `index.html`, busca `const CFG={repo:"",email:""};` y rellena **una*
 
 Si las dejas vacías, el botón no aparece.
 
+## Las cuatro secciones
+
+- **Hoy** (ideas para hoy), **Explorar** (buscador, filtros y lista), **Mapa** y **Lo mío** (guardados, ruta y hechos). En el móvil van en la barra de abajo; en el ordenador, a la izquierda. En `index.html`, el atributo `data-en` de cada bloque dice en qué secciones sale.
+- Explorar y Mapa comparten los filtros. En «Lo mío» no se aplican, y al volver a Explorar siguen como estaban.
+
 ## Buscador y mapa
 
 - El buscador pide que encajen todas las palabras, en cualquier orden. Entiende plurales, palabras parecidas («concierto jazz» encuentra jam sessions) y erratas. Para añadir palabras parecidas, busca `const SIN={` en `index.html`.
@@ -62,10 +67,10 @@ Si las dejas vacías, el botón no aparece.
 
 ## Ruta del día y Mi Madrid
 
-- «+ Mi ruta» junta hasta 8 planes. La app prueba todos los órdenes y elige el que menos tarda y llega a cada sitio en su horario (en los museos con franja gratis, cuenta la franja). Si se mueve una parada a mano, respeta ese orden hasta pulsar «Ponerla en el mejor orden».
+- «Añadir a mi ruta», en la ficha de un plan, junta hasta 8. La app prueba todos los órdenes y elige el que menos tarda y llega a cada sitio en su horario (en los museos con franja gratis, cuenta la franja). Si se mueve una parada a mano, respeta ese orden hasta pulsar «Ponerla en el mejor orden».
 - Los minutos son aproximados: distancia en línea recta + 30 %, a 4,8 km/h. Los tramos de más de 4 km se cuentan en transporte, a ojo, con un enlace a Google Maps. El tiempo en cada sitio se cambia en la propia ruta; los valores de partida están en `const ESTAR=` de `index.html`.
 - «Compartir la ruta» crea un enlace (`#ruta=día~hora~planes`) que no pasa por ningún servidor.
-- «Mi Madrid» enseña en un mapa lo marcado como hecho y los retos. **Los retos se cambian** en `const RETOS=` de `index.html`.
+- «Mi Madrid» (en Lo mío → Hechos → «Ver todos los retos y el mapa») enseña en un mapa lo marcado como hecho y los retos. **Los retos se cambian** en `const RETOS=` de `index.html`.
 - Todo se guarda solo en el dispositivo: la ruta en `mg-dia` y lo hecho en `mg-v1` y `mg-hechos` (nombre y sitio de cada plan hecho, porque los eventos pasados desaparecen de los datos).
 
 ## Idiomas, bienvenida y accesibilidad
