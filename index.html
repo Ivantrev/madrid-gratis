@@ -24,6 +24,20 @@ MG.pintaCielo();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Madrid gratis</title>
+<meta name="description" content="Conciertos, museos, parques, rutas y miradores, con mapa y horarios. App independiente, no oficial.">
+<!-- la tarjeta que sale al mandar el enlace por WhatsApp y similares. La dirección de la imagen tiene que ir completa.
+     Al cambiar el nombre o la frase: node scripts/imagen-compartir.mjs -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Madrid gratis">
+<meta property="og:title" content="Madrid gratis: planes para hoy">
+<meta property="og:description" content="Conciertos, museos, parques, rutas y miradores, con mapa y horarios. App independiente, no oficial.">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://ivantrev.github.io/madrid-gratis/icons/compartir.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Madrid gratis: Planes gratis para hoy">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/MarkerCluster.css">
@@ -97,7 +111,7 @@ button{-webkit-tap-highlight-color:transparent}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 #mappanel .ph{font-family:var(--serif);font-size:1.625rem;border-bottom:1px solid var(--ink);padding-bottom:8px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:.75rem}
-footer p{margin:10px 0 0}.legal{display:flex;flex-wrap:wrap;gap:0 22px}.legal a{color:var(--acc);display:inline-flex;align-items:center;min-height:44px}
+footer p{margin:10px 0 0}footer .indep{margin:0 0 12px;font-size:.875rem;font-weight:500;color:var(--ink)}.legal{display:flex;flex-wrap:wrap;gap:0 22px}.legal a{color:var(--acc);display:inline-flex;align-items:center;min-height:44px}
 
 .sheet{position:fixed;inset:0;z-index:60;display:grid;align-items:end;justify-items:center}
 .sheetbg{position:absolute;inset:0;background:rgb(13 11 40/.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -478,9 +492,9 @@ body[data-puestos] #map{height:max(260px,calc(100dvh - 60px - 68px - 52px - var(
 
 <footer>
   <div class="wrap">
+    <p class="indep">App independiente: no la hacen, patrocinan ni apoyan el Ayuntamiento ni la Comunidad de Madrid.</p>
     <p id="meta" style="margin:0 0 10px"></p>
     Fuentes: <span id="autosrc"></span>parques, mercados municipales y museos (datos abiertos del Ayuntamiento de Madrid, CC BY 4.0), sendas por la naturaleza (Comunidad de Madrid, CC BY 4.0, datos de 2018) y miradores, zonas de picnic, skateparks, fuentes, bares y discotecas de © colaboradores de OpenStreetMap (ODbL). El resto son planes puestos a mano; cada ficha enlaza a la web donde se comprobó. Los horarios de festivos (24, 25 y 31 de diciembre, 1 y 6 de enero) cambian a menudo: confírmalos antes de ir. Los conciertos gratuitos suelen ser con aforo limitado.
-    <p>App independiente: no la hacen, patrocinan ni apoyan el Ayuntamiento ni la Comunidad de Madrid.</p>
     <p class="legal"><a data-legal="privacidad" href="privacidad.html">Privacidad</a><a data-legal="fuentes" href="fuentes.html">Fuentes y licencias</a></p>
   </div>
 </footer>
@@ -503,6 +517,7 @@ body[data-puestos] #map{height:max(260px,calc(100dvh - 60px - 68px - 52px - var(
       <p class="small">El cielo de la app cambia con el sol: de día, al atardecer y de noche.</p></div>
     <div class="hacts"><button id="ajver">Cómo funciona la app</button></div>
     <p class="small">Estos ajustes se guardan solo en este dispositivo.</p>
+    <p class="small">App independiente: no la hacen, patrocinan ni apoyan el Ayuntamiento ni la Comunidad de Madrid.</p>
     <p class="small legal"><a data-legal="privacidad" href="privacidad.html">Privacidad</a><a data-legal="fuentes" href="fuentes.html">Fuentes y licencias</a></p>
   </div>
 </dialog>
