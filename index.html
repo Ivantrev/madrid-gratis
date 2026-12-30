@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <script>
 /* antes de pintar nada: idioma y tamaño de letra elegidos en este móvil (o, si no, el idioma del navegador) */
-/* la ciudad: su nombre, su centro (para el sol, el tiempo y el mapa) y, más abajo, su silueta (id="silueta") */
-var MG={idioma:"",letra:"",color:"",textos:{},ciudad:{nombre:"Madrid",ll:[40.4168,-3.7038]}};
+/* app: el nombre de la app (si cambia, ver el README). La ciudad: su nombre, su centro (para el sol, el tiempo y el mapa) y, más abajo, su silueta (id="silueta") */
+var MG={idioma:"",letra:"",color:"",textos:{},app:"Cielia",ciudad:{nombre:"Madrid",ll:[40.4168,-3.7038]}};
 try{var a=JSON.parse(localStorage.getItem("mg-ajustes")||"{}")||{};MG.idioma=String(a.idioma||"");MG.letra=/^(grande|enorme)$/.test(a.letra)?a.letra:"";MG.color=/^(claro|oscuro)$/.test(a.color)?a.color:""}catch(e){}
 if(MG.letra)document.documentElement.dataset.letra=MG.letra;
 /* altura del sol en grados (fórmula aproximada): con ella el cielo de la app es de día, de atardecer o amanecer, o de noche */
@@ -23,16 +23,30 @@ MG.pintaCielo=function(){
 MG.pintaCielo();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Madrid gratis</title>
+<title>Cielia: planes gratis en Madrid</title>
+<meta name="description" content="Conciertos, museos, parques, rutas y miradores, con mapa y horarios. App independiente, no oficial.">
+<!-- la tarjeta que sale al mandar el enlace por WhatsApp y similares. La dirección de la imagen tiene que ir completa.
+     Al cambiar el nombre o la frase: node scripts/imagenes.mjs -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cielia">
+<meta property="og:title" content="Cielia: planes gratis en Madrid">
+<meta property="og:description" content="Conciertos, museos, parques, rutas y miradores, con mapa y horarios. App independiente, no oficial.">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://ivantrev.github.io/madrid-gratis/icons/compartir.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cielia: Planes gratis para hoy en Madrid">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/MarkerCluster.css">
 <meta name="theme-color" content="#7db4ea">
 <script>document.documentElement.dataset.cielo="";MG.pintaCielo();</script>
 <link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Madrid gratis">
+<meta name="apple-mobile-web-app-title" content="Cielia">
 <style>
 @font-face{font-family:"Instrument Serif";src:url(vendor/fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Instrument Serif";font-style:italic;src:url(vendor/fonts/instrument-serif-latin-400-italic.woff2) format("woff2");font-display:swap}
@@ -97,7 +111,7 @@ button{-webkit-tap-highlight-color:transparent}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 #mappanel .ph{font-family:var(--serif);font-size:1.625rem;border-bottom:1px solid var(--ink);padding-bottom:8px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:.75rem}
-footer p{margin:10px 0 0}.legal{display:flex;flex-wrap:wrap;gap:0 22px}.legal a{color:var(--acc);display:inline-flex;align-items:center;min-height:44px}
+footer p{margin:10px 0 0}footer .indep{margin:0 0 12px;font-size:.875rem;font-weight:500;color:var(--ink)}.legal{display:flex;flex-wrap:wrap;gap:0 22px}.legal a{color:var(--acc);display:inline-flex;align-items:center;min-height:44px}
 
 .sheet{position:fixed;inset:0;z-index:60;display:grid;align-items:end;justify-items:center}
 .sheetbg{position:absolute;inset:0;background:rgb(13 11 40/.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -377,9 +391,9 @@ body[data-puestos] #map{height:max(260px,calc(100dvh - 60px - 68px - 52px - var(
 
 <div class="page" id="page">
 <a class="salta" href="#main" id="salta">Saltar a los planes</a>
-<div class="top"><h1 id="tit" tabindex="-1" translate="no">Madrid <em>gratis</em></h1><button class="ajbtn" data-ajustes="1" aria-haspopup="dialog" aria-label="Ajustes: idioma, tamaño de letra y colores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1.1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div>
+<div class="top"><h1 id="tit" tabindex="-1" translate="no">Cielia <em>Madrid</em></h1><button class="ajbtn" data-ajustes="1" aria-haspopup="dialog" aria-label="Ajustes: idioma, tamaño de letra y colores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1.1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div>
 <nav class="tabs" id="tabs" aria-label="Secciones">
-  <span class="brand" translate="no">Madrid <em>gratis</em></span>
+  <span class="brand" translate="no">Cielia <em>Madrid</em></span>
   <button data-tab="hoy" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Hoy</span></button>
   <button data-tab="explorar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg><span>Explorar</span></button>
   <button data-tab="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg><span>Mapa</span></button>
@@ -478,9 +492,9 @@ body[data-puestos] #map{height:max(260px,calc(100dvh - 60px - 68px - 52px - var(
 
 <footer>
   <div class="wrap">
+    <p class="indep">App independiente: no la hacen, patrocinan ni apoyan el Ayuntamiento ni la Comunidad de Madrid.</p>
     <p id="meta" style="margin:0 0 10px"></p>
     Fuentes: <span id="autosrc"></span>parques, mercados municipales y museos (datos abiertos del Ayuntamiento de Madrid, CC BY 4.0), sendas por la naturaleza (Comunidad de Madrid, CC BY 4.0, datos de 2018) y miradores, zonas de picnic, skateparks, fuentes, bares y discotecas de © colaboradores de OpenStreetMap (ODbL). El resto son planes puestos a mano; cada ficha enlaza a la web donde se comprobó. Los horarios de festivos (24, 25 y 31 de diciembre, 1 y 6 de enero) cambian a menudo: confírmalos antes de ir. Los conciertos gratuitos suelen ser con aforo limitado.
-    <p>App independiente: no la hacen, patrocinan ni apoyan el Ayuntamiento ni la Comunidad de Madrid.</p>
     <p class="legal"><a data-legal="privacidad" href="privacidad.html">Privacidad</a><a data-legal="fuentes" href="fuentes.html">Fuentes y licencias</a></p>
   </div>
 </footer>
@@ -503,6 +517,7 @@ body[data-puestos] #map{height:max(260px,calc(100dvh - 60px - 68px - 52px - var(
       <p class="small">El cielo de la app cambia con el sol: de día, al atardecer y de noche.</p></div>
     <div class="hacts"><button id="ajver">Cómo funciona la app</button></div>
     <p class="small">Estos ajustes se guardan solo en este dispositivo.</p>
+    <p class="small">App independiente: no la hacen, patrocinan ni apoyan el Ayuntamiento ni la Comunidad de Madrid.</p>
     <p class="small legal"><a data-legal="privacidad" href="privacidad.html">Privacidad</a><a data-legal="fuentes" href="fuentes.html">Fuentes y licencias</a></p>
   </div>
 </dialog>
@@ -726,7 +741,7 @@ let ENVIADA={ids:[],faltan:0};
 const existen=ids=>{const x=new Set(ids);return DATA.filter(it=>x.has(it.id)).map(it=>it.id)};
 function shareFav(btn){
   const ids=existen(S.fav),n=ids.length;if(!n)return;
-  enviar(T("Mis planes en Madrid"),n===1?T("Te paso un plan que tengo guardado en Madrid gratis"):T("Te paso los {n} planes que tengo guardados en Madrid gratis",{n}),"#guardados="+ids.join("-"),btn);
+  enviar(T("Mis planes en Madrid"),n===1?T("Te paso un plan que tengo guardado en {app}",{app:MG.app}):T("Te paso los {n} planes que tengo guardados en {app}",{n,app:MG.app}),"#guardados="+ids.join("-"),btn);
 }
 const quitaHash=()=>history.replaceState(null,"",location.pathname+location.search);
 function abreEnlace(){
@@ -785,7 +800,7 @@ function calendar(id,day){
     ini="DTSTART:"+c(day)+"T"+c(h[0])+"00";fin="DTEND:"+c(cruza(h)?iso(add(new Date(day+"T12:00"),1)):day)+"T"+c(end)+"00";
   }else{ini="DTSTART;VALUE=DATE:"+c(day);fin="DTEND;VALUE=DATE:"+c(iso(add(new Date(day+"T12:00"),1)))}
   const url=location.origin+location.pathname+"#plan="+encodeURIComponent(id);
-  const txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Madrid gratis//ES","BEGIN:VEVENT","UID:"+id+"-"+day+"@madrid-gratis",
+  const txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//"+MG.app+"//ES","BEGIN:VEVENT","UID:"+id+"-"+day+"@madrid-gratis",
     "DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),ini,fin,"SUMMARY:"+icsEsc(it.t),"LOCATION:"+icsEsc(it.w+", "+(it.mun||"Madrid")),
     "DESCRIPTION:"+icsEsc(it.h+"\n"+url),"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download="plan.ics";
@@ -1233,8 +1248,8 @@ const fichas=r=>r.slice(0,limit).map(card).join("")+(r.length>limit?`<button cla
 const render=()=>conFoco(pintaTodo,cabeza());
 function pintaTodo(){
   const hoy=new Date().toLocaleDateString(LX.loc,{weekday:"long",day:"numeric",month:"long"});$("today").textContent=hoy[0].toUpperCase()+hoy.slice(1);
-  document.body.dataset.tab=S.tab;document.title=(S.tab==="hoy"?"":T(TABS[S.tab])+" · ")+MG.ciudad.nombre+" gratis";
-  $("tit").innerHTML=S.tab==="hoy"?MG.ciudad.nombre+" <em>gratis</em>":esc(T(TABS[S.tab]));
+  document.body.dataset.tab=S.tab;document.title=(S.tab==="hoy"?"":T(TABS[S.tab])+" · ")+(S.tab==="hoy"?MG.app+" · "+MG.ciudad.nombre:MG.app);
+  $("tit").innerHTML=S.tab==="hoy"?MG.app+" <em>"+MG.ciudad.nombre+"</em>":esc(T(TABS[S.tab]));
   $("tabs").querySelectorAll("button").forEach(b=>b.dataset.tab===S.tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   const cur=S.cat,curList=S.list,cuenta={};S.list="";
   const op=(v,t,on)=>`<option value="${v}"${on?" selected":""}>${esc(t)}</option>`;
@@ -1766,7 +1781,7 @@ $("ajustes").addEventListener("click",e=>{
 document.addEventListener("click",e=>{if(e.target.closest("[data-ajustes]")){pintaAjustes();$("ajustes").showModal()}});
 /* ---------- bienvenida: tres pantallas, solo la primera vez ---------- */
 const PASOS=[
- {ic:PIN,t:N("Planes gratis por todo Madrid"),idioma:true,li:[
+ {ic:PIN,t:N("{app}: planes gratis por todo Madrid"),idioma:true,li:[
    [ICO.museo,N("Eventos, museos, parques, rutas y pueblos, en la capital y en toda la Comunidad.")],
    ['<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/>',N("La agenda de eventos se actualiza sola cada noche.")]]},
  {ic:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',t:N("Encuentra el tuyo"),li:[
@@ -1783,7 +1798,7 @@ const BVK="mg-bienvenida";let paso=0;
 function pintaPaso(){
   const p=PASOS[paso],fin=paso===PASOS.length-1,d=$("bienvenida");
   d.innerHTML=`<div class="bvc">${svgI(p.ic)}<svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#silueta"/></svg></div>
-  <div class="dlgb"><div><div class="small">${T("{a} de {b}",{a:paso+1,b:PASOS.length})}</div><h2 id="bvt" tabindex="-1">${esc(T(p.t))}</h2></div>
+  <div class="dlgb"><div><div class="small">${T("{a} de {b}",{a:paso+1,b:PASOS.length})}</div><h2 id="bvt" tabindex="-1">${esc(T(p.t,{app:MG.app}))}</h2></div>
   <ul class="bvl">${p.li.map(([i,t])=>`<li>${svgI(i)}<span>${esc(T(t))}</span></li>`).join("")}</ul>
   ${p.idioma?`<div class="aj"><h3 id="bvid">Idioma · Language</h3><div class="tags" role="group" aria-labelledby="bvid">${botonesIdioma()}</div></div>`:""}
   ${fin?`<p class="small">${T("El idioma, el tamaño de letra y los colores se cambian en Ajustes, en la rueda de arriba.")}</p>`:""}

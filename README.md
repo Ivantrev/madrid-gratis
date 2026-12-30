@@ -1,4 +1,4 @@
-# Madrid gratis
+# Cielia
 
 App web instalable (PWA) con planes en Madrid y la Comunidad: gratis y de pago, con mapa, horarios, filtros y favoritos. Cada noche se actualiza sola con la agenda de datos abiertos del Ayuntamiento de Madrid y, si quieres, con los eventos de Ticketmaster.
 
@@ -18,6 +18,7 @@ App web instalable (PWA) con planes en Madrid y la Comunidad: gratis y de pago, 
 | `privacidad.html`, `fuentes.html`, `legal.css` | La política de privacidad y las fuentes con sus licencias, en español e inglés. **Si la app usa un servicio o una fuente nuevos, actualízalas** |
 | `idiomas/en.js` | Los textos de la app en inglés. **Aquí corriges una traducción** |
 | `scripts/textos.mjs` | Dice qué textos faltan por traducir |
+| `scripts/imagenes.mjs` | Dibuja el icono de la app y `icons/compartir.jpg`, la imagen que sale al mandar el enlace por WhatsApp |
 | `data/distritos.json` | Límites de los distritos de Madrid, para el filtro de zona (copia fija) |
 | `.github/workflows/actualizar-datos.yml` | Lanza el script cada noche (04:17 en Madrid) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Para instalarla en el móvil y usarla sin conexión |
@@ -116,6 +117,13 @@ Para descargar los datos reales, sin argumentos: `node scripts/update-data.mjs`.
 - **Textos puestos a mano:** toma solo los datos (qué, cuándo, dónde, precio) y escribe la frase con tus palabras. visitmadrid.es y madridcitytourism.com no permiten copiar sus contenidos. Sin fotos ni carteles.
 - **Mapa:** el servidor de OpenStreetMap es gratuito, sin garantías, y puede cortar el acceso si hay mucho uso. No se pueden descargar mapas para usarlos sin conexión.
 - **Dinero:** con anuncios o suscripciones, el plan gratuito de Open-Meteo deja de valer, y GitHub Pages no sirve para un negocio en línea.
+
+## Cambiar el nombre o la dirección
+
+- **Nombre:** `grep -rn "Cielia" --exclude-dir=.git .` enseña todos los sitios donde sale escrito; el código de la app usa `MG.app`. Después, `node scripts/textos.mjs` comprueba las traducciones y `node scripts/imagenes.mjs` vuelve a dibujar la tarjeta y el icono (la inicial del nombre).
+- **Lo que no se cambia:** la app se llamaba «Madrid gratis». El repositorio, la dirección, las claves `mg-…` del dispositivo y el final `@madrid-gratis` de los avisos de calendario siguen igual para que nadie pierda sus guardados ni le salgan planes repetidos.
+- **Imagen al compartir:** WhatsApp y otras apps guardan la imagen un tiempo. Al cambiarla, ponle otro nombre de archivo en `og:image` y en el script para que se vea antes la nueva.
+- **Dirección de la web:** cambia también `og:image` en `index.html`, que lleva la dirección completa.
 
 ## Fuentes
 
