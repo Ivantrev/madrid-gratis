@@ -15,6 +15,8 @@ App web instalable (PWA) con planes en Madrid y la Comunidad: gratis y de pago, 
 | `scripts/osm.mjs` | Qué se pide a OpenStreetMap y cómo se filtra. **Aquí ocultas o renombras un mirador** |
 | `scripts/locales.mjs` | Cómo se preparan los bares y las discotecas. **Aquí ocultas un local** |
 | `scripts/csp.mjs` | Al publicar, limita qué código puede ejecutar la app y a qué servicios se conecta. **Si añades un servicio de internet nuevo, ponlo aquí** |
+| `idiomas/en.js` | Los textos de la app en inglés. **Aquí corriges una traducción** |
+| `scripts/textos.mjs` | Dice qué textos faltan por traducir |
 | `data/distritos.json` | Límites de los distritos de Madrid, para el filtro de zona (copia fija) |
 | `.github/workflows/actualizar-datos.yml` | Lanza el script cada noche (04:17 en Madrid) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Para instalarla en el móvil y usarla sin conexión |
@@ -56,6 +58,14 @@ Si las dejas vacías, el botón no aparece.
 
 - En Bares salen primero los planes puestos a mano y, después, los bares que más tienen de estas tres cosas: horario, web y terraza. Las terrazas son las que señala OpenStreetMap: si no consta, no quiere decir que no haya.
 - «Compartir mis guardados» crea un enlace con toda la lista (`#guardados=…`). No pasa por ningún servidor: los planes van en el propio enlace. Quien lo abre los ve aparte y elige si los añade a los suyos.
+
+## Idiomas, bienvenida y accesibilidad
+
+- La app sale en español si el navegador está en español, catalán, gallego o euskera, y en inglés en los demás casos. Se cambia en Ajustes (la rueda de arriba). El inglés cubre menús y botones; los textos de cada plan siguen en español.
+- **Al añadir un texto nuevo** en `index.html`, escríbelo en español dentro de `T("…")` y pon su traducción en `idiomas/en.js`. Con números o nombres dentro: `T("Ver {n} planes",{n})`. Los textos fijos del HTML se traducen solos. `node scripts/textos.mjs` dice cuáles faltan; si falta alguno, la app lo enseña en español.
+- La bienvenida (tres pantallas, `const PASOS=`) sale solo la primera vez. Se puede volver a ver en Ajustes → «Cómo funciona la app».
+- En Ajustes hay tres tamaños de letra. Por eso los tamaños del CSS van en `rem`, no en `px`.
+- El idioma, la letra y la bienvenida vista se guardan solo en el dispositivo (`mg-ajustes` y `mg-bienvenida`).
 
 ## Cómo funciona la actualización
 
