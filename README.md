@@ -95,6 +95,7 @@ Si las dejas vacías, el botón no aparece.
 - Los miradores, las zonas de picnic, los skateparks, las fuentes, los bares y las discotecas se descargan de OpenStreetMap. Si el servidor falla, o si llega menos de la mitad que la noche anterior, se conserva lo que había. `data/miradores.json` es solo la copia inicial.
 - Los bares y las discotecas salen con el nombre, la dirección, el horario y la web que tenga OpenStreetMap; si falta el horario, la ficha lo dice. Si un horario no se entiende del todo, no se usa. Se descartan los que no tienen nombre y los locales de sexo.
 - Los planes fijos de `data/curated.json` (horarios de museos, planes en bares, rutas…) **no se actualizan solos**: revísalos de vez en cuando.
+- Un sitio cerrado una temporada (obras) lleva `"dow": []`: la app dice «Cerrado por ahora» y no lo propone para ningún día. Al reabrir, pon sus días (0 = domingo).
 - Los pueblos (`"k": "pueblo"` en `data/curated.json`) llevan en `ver` la lista de lo que hay que ver: `t` nombre, `n` una frase y `ll` coordenadas (sin `ll`, sale en la lista pero no en el mapa). Las rutas, miradores y bares de alrededor los busca la app sola.
 - Si GitHub pausa el workflow por inactividad, te avisará por correo: reactívalo en *Actions*.
 

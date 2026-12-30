@@ -696,6 +696,7 @@ function whenText(it){
   {const t=iso(today());if(festivoSinDato(it,t)&&openOn(it,[t]))return T("Hoy es festivo: confirma si abre")}
   if(it.ruta)return T("Datos de 2018 · confirma antes de ir");
   if(it.ver)return T("Cualquier día");
+  if(it.dow&&!it.dow.length)return T("Cerrado por ahora");
   if(it.ficha)return it.sinh?T("Horario sin confirmar"):T("Horario habitual · en festivos puede variar");
   if(it.cartel)return T("En cartel hasta el {dia} · consulta días y horas",{dia:fmtc(it.to)});
   if(it.k!=="evento"){const n=nextDate(it),h=it.to?" · "+T("hasta el {dia}",{dia:fmtc(it.to)}):"";return(n&&n!==iso(today())?T("Abre: {dia}",{dia:minus(fmt(n))}):(n?T("Abierto hoy"):""))+h}

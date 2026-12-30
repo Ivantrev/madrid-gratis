@@ -74,7 +74,7 @@ textos: {
 // fechas y horarios
 "Hoy": "Today",
 "Mañana": "Tomorrow",
-"Cualquier día": "Any day",
+"Cerrado por ahora":"Closed for now","Cualquier día": "Any day",
 "Este finde": "This weekend",
 "Próximos 7 días": "Next 7 days",
 "Hoy es festivo: confirma si abre": "Public holiday today: check it is open",
