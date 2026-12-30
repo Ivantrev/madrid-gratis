@@ -1,0 +1,19 @@
+/* Estilo de privacidad.html y fuentes.html (los colores, como en index.html) */
+@font-face{font-family:"Instrument Serif";src:url(vendor/fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Inter";font-weight:100 900;src:url(vendor/fonts/inter-latin-wght-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ee,#11100e);--ink:light-dark(#1d1b17,#ede8dd);--mut:light-dark(#6e695f,#a29c90);--line:light-dark(#e3ddd0,#2e2b26);--acc:light-dark(#8a1f2d,#e0939b)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Inter,system-ui,sans-serif;overflow-wrap:break-word}
+main{max-width:680px;margin:0 auto;padding:18px 22px 80px}
+nav{display:flex;flex-wrap:wrap;gap:0 22px}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.1}
+h1{font-size:2.75rem;margin:18px 0 8px}
+h2{font-size:1.625rem;margin:32px 0 8px}
+p,ul{margin:0 0 12px}
+ul{padding-left:20px}
+li{margin-bottom:8px}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.fecha{color:var(--mut);font-size:.875rem}
+section+section{margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}

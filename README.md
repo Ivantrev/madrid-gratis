@@ -15,6 +15,7 @@ App web instalable (PWA) con planes en Madrid y la Comunidad: gratis y de pago, 
 | `scripts/osm.mjs` | Qué se pide a OpenStreetMap y cómo se filtra. **Aquí ocultas o renombras un mirador** |
 | `scripts/locales.mjs` | Cómo se preparan los bares y las discotecas. **Aquí ocultas un local** |
 | `scripts/csp.mjs` | Al publicar, limita qué código puede ejecutar la app y a qué servicios se conecta. **Si añades un servicio de internet nuevo, ponlo aquí** |
+| `privacidad.html`, `fuentes.html`, `legal.css` | La política de privacidad y las fuentes con sus licencias, en español e inglés. **Si la app usa un servicio o una fuente nuevos, actualízalas** |
 | `idiomas/en.js` | Los textos de la app en inglés. **Aquí corriges una traducción** |
 | `scripts/textos.mjs` | Dice qué textos faltan por traducir |
 | `data/distritos.json` | Límites de los distritos de Madrid, para el filtro de zona (copia fija) |
@@ -100,6 +101,13 @@ El script reescribe `data.json`, `fuentes.json` y `locales.json`: después de pr
 
 Para descargar los datos reales, sin argumentos: `node scripts/update-data.mjs`.
 
+## Antes de publicarla en más sitios
+
+- **Privacidad:** la dirección que piden Google Play y App Store es `https://TU-USUARIO.github.io/madrid-gratis/privacidad.html`. Google Play pide además un contacto; ahora es la página de avisos de GitHub.
+- **Textos puestos a mano:** toma solo los datos (qué, cuándo, dónde, precio) y escribe la frase con tus palabras. visitmadrid.es y madridcitytourism.com no permiten copiar sus contenidos. Sin fotos ni carteles.
+- **Mapa:** el servidor de OpenStreetMap es gratuito, sin garantías, y puede cortar el acceso si hay mucho uso. No se pueden descargar mapas para usarlos sin conexión.
+- **Dinero:** con anuncios o suscripciones, el plan gratuito de Open-Meteo deja de valer, y GitHub Pages no sirve para un negocio en línea.
+
 ## Fuentes
 
 - Agenda de actividades culturales y de ocio municipal (datos abiertos del Ayuntamiento de Madrid).
@@ -108,3 +116,5 @@ Para descargar los datos reales, sin argumentos: `node scripts/update-data.mjs`.
 - Pueblos: las 11 Villas de Madrid, con datos de visitmadrid.es y de la Comunidad de Madrid, y coordenadas de OpenStreetMap (ODbL).
 - El tiempo: Open-Meteo.
 - Planes fijos: webs oficiales de museos, ayuntamientos, Comunidad de Madrid, Patrimonio Nacional y guías citadas en cada ficha.
+
+Las licencias y las citas completas están en `fuentes.html`. Los datos que salen de OpenStreetMap (`fuentes.json`, `locales.json`, `data/miradores.json` y los planes con `"osm": 1` de `data.json`) se ofrecen con licencia ODbL 1.0.

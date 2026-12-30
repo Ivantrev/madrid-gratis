@@ -139,6 +139,7 @@ main .wrap{padding-top:30px;padding-bottom:110px}
 #mappanel .ph{font-family:var(--serif);font-size:1.625rem;border-bottom:1px solid var(--ink);padding-bottom:8px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:.75rem}
 footer .wrap{padding-top:22px;padding-bottom:100px}
+footer p{margin:10px 0 0}.legal{display:flex;flex-wrap:wrap;gap:0 22px}.legal a{color:var(--acc);display:inline-flex;align-items:center;min-height:44px}
 
 .sheet{position:fixed;inset:0;z-index:60;display:grid;align-items:end;justify-items:center}
 .sheetbg{position:absolute;inset:0;background:rgb(15 13 10/.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -498,7 +499,9 @@ h2.lh{font-family:Inter,system-ui,sans-serif;line-height:1.55}
 
 <footer>
   <div class="wrap">
-    Fuentes: <span id="autosrc"></span>parques, mercados municipales y museos (datos abiertos del Ayuntamiento de Madrid, CC BY 4.0), sendas por la naturaleza (Comunidad de Madrid, CC BY 4.0, datos de 2018), miradores, zonas de picnic, skateparks, fuentes, bares y discotecas de © colaboradores de OpenStreetMap (ODbL), programa de Navidad del Ayuntamiento (diario.madrid.es), esmadrid.com, comunidad.madrid, Patrimonio Nacional, los ayuntamientos de cada municipio, las webs de cada museo y, para los planes en bares, guías y grupos de Meetup, consultadas en diciembre de 2026. Los horarios de festivos (24, 25 y 31 de diciembre, 1 y 6 de enero) cambian a menudo: confírmalos antes de ir. Los conciertos gratuitos suelen ser con aforo limitado.
+    Fuentes: <span id="autosrc"></span>parques, mercados municipales y museos (datos abiertos del Ayuntamiento de Madrid, CC BY 4.0), sendas por la naturaleza (Comunidad de Madrid, CC BY 4.0, datos de 2018) y miradores, zonas de picnic, skateparks, fuentes, bares y discotecas de © colaboradores de OpenStreetMap (ODbL). El resto son planes puestos a mano; cada ficha enlaza a la web donde se comprobó. Los horarios de festivos (24, 25 y 31 de diciembre, 1 y 6 de enero) cambian a menudo: confírmalos antes de ir. Los conciertos gratuitos suelen ser con aforo limitado.
+    <p>App independiente: no la hacen, patrocinan ni apoyan el Ayuntamiento ni la Comunidad de Madrid.</p>
+    <p class="legal"><a data-legal="privacidad" href="privacidad.html">Privacidad</a><a data-legal="fuentes" href="fuentes.html">Fuentes y licencias</a></p>
   </div>
 </footer>
 </div>
@@ -518,6 +521,7 @@ h2.lh{font-family:Inter,system-ui,sans-serif;line-height:1.55}
     <div class="aj"><h3 id="ajlet">Tamaño de letra</h3><div class="tags" id="ajletra" role="group" aria-labelledby="ajlet"></div></div>
     <div class="hacts"><button id="ajver">Cómo funciona la app</button></div>
     <p class="small">Estos ajustes se guardan solo en este dispositivo.</p>
+    <p class="small legal"><a data-legal="privacidad" href="privacidad.html">Privacidad</a><a data-legal="fuentes" href="fuentes.html">Fuentes y licencias</a></p>
   </div>
 </dialog>
 
@@ -586,7 +590,11 @@ const FIJOS=(()=>{
     else for(const a of["aria-label","placeholder"])if(n.hasAttribute(a)){const t=n.getAttribute(a);out.push({t,pon:x=>n.setAttribute(a,x)})}}
   return out;
 })();
-const ponFijos=()=>FIJOS.forEach(f=>f.pon(T(f.t)));
+const ponFijos=()=>{
+  FIJOS.forEach(f=>f.pon(T(f.t)));
+  /* privacidad.html y fuentes.html llevan los dos idiomas: en español se abren arriba; en los demás, en la parte en inglés */
+  document.querySelectorAll("[data-legal]").forEach(a=>a.href=a.dataset.legal+".html"+(LANG==="es"?"":"#english"));
+};
 ponFijos();
 const CATS=[["todo",N("Todo")],["evento",N("Eventos")],["navidad",N("Navidad")],["parque",N("Parques")],["museo",N("Museos")],["mirador",N("Miradores")],["picnic",N("Zonas de picnic")],["skate",N("Skateparks")],["fuente",N("Fuentes de agua")],["mercado",N("Mercados")],["ruta",N("Rutas")],["pueblo",N("Pueblos")],["expo",N("Exposiciones")],["escena",N("Teatro y circo")],["bar",N("Bares")],["disco",N("Discotecas")],["atraccion",N("Atracciones")],["fav",N("Guardados")],["done",N("Ya hechos")]];
 const TAGS=[["aire",N("Al aire libre")],["cubierto",N("A cubierto")],["ninos",N("Con niños")],["estudiantes",N("Gratis con carné de estudiante")],["musica",N("Música")],["arte",N("Arte")],["naturaleza",N("Naturaleza")],["vistas",N("Vistas")],["noche",N("Por la noche")],["idiomas",N("Idiomas")],["sinreserva",N("Sin reserva")]];
@@ -1180,7 +1188,9 @@ function stats(){
   $("stats").innerHTML=[["ahora",open,T("abiertos ahora")],["semana",ev,T("eventos esta semana")],["sitios",free,T("sitios gratis")]].map(([k,n,l])=>`<button class="stat" data-stat="${k}"><b>${n}</b><span>${l}</span></button>`).join("");
 }
 
-/* ---------- mapa (Leaflet + OpenStreetMap) ---------- */
+/* ---------- mapa (Leaflet + OpenStreetMap) ----------
+   Servidor gratuito y sin garantías (operations.osmfoundation.org/policies/tiles): la cita tiene que verse y no se pueden descargar
+   mapas para usarlos sin conexión. Si se cambia de servidor: aquí, en scripts/csp.mjs, en privacidad.html y en fuentes.html. */
 const CEN=[40.4169,-3.7035],COM=[[39.9,-4.58],[41.17,-3.05]];
 let lmap=null,layer=null,mini=null,sel=null,lastR=[],lastPins="",ZONA={r:[],g:{},sin:false};
 const tiles=m=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
@@ -1747,12 +1757,12 @@ function pintaFicha(it,keep){
    ${(c=>c.length?`<div class="sec"><h3>${T("Para alargar el plan, cerca")}${calDay&&calDay!==t0?" ("+esc(T("el {dia}",{dia:minus(fmt(calDay))}))+")":""}</h3><div class="cerca">${c.map(o=>`<button data-go="${esc(o.x.id)}" style="--c:${COL[o.x.k]}"><b>${datoH(o.x.t)}</b><span>${esc(T(KIND[o.x.k]))} · ${esc(aPie(o.d))}</span></button>`).join("")}</div></div>`:"")(it.ver?[]:cercanos(it,calDay))}
    ${(c=>c.length?`<div class="sec"><h3>${T("Cerca del pueblo")}</h3><div class="cerca">${c.map(o=>`<button data-go="${esc(o.x.id)}" style="--c:${COL[o.x.k]}"><b>${datoH(o.x.t)}</b><span>${esc(T(KIND[o.x.k]))} · ${esc(lejos(o.d))}</span></button>`).join("")}</div></div>`:"")(it.ver?alrededores(it):[])}
    ${it.tr?`<div class="sec"><h3>${T("Cómo llegar en transporte público")}</h3><p>${datoH(it.tr)}</p></div>`:""}
-   ${it.n?`<div class="sec"><h3>${T("Lo que conviene saber")}</h3><p>${datoH(it.n)}</p>${LANG!=="es"&&!frase(it.n)?`<p class="small">${T("Este texto viene de la fuente, en español.")}</p>`:""}</div>`:""}
+   ${it.n?`<div class="sec"><h3>${T("Lo que conviene saber")}</h3><p>${datoH(it.n)}</p>${LANG!=="es"&&!frase(it.n)?`<p class="small">${T("Este texto solo está en español.")}</p>`:""}</div>`:""}
    ${it.ver?"":miniMap(it)}
    <div class="chips">${it.g.map(g=>`<span>${esc(T(TAGN[g]))}</span>`).join("")}</div>
    <div class="pacts">${it.sinll===2?"":`<a class="pri" href="${map}" target="_blank" rel="noopener">${svgI(NAV)}${T("Cómo llegar")}</a>`}${/^https?:\/\//.test(it.web||"")?`<a href="${esc(it.web)}" target="_blank" rel="noopener">${T("Web del local")} (${esc(dominio(it.web))})</a>`:""}<button data-share="${esc(it.id)}">${T("Compartir")}</button>${src?`<a href="${esc(src)}" target="_blank" rel="noopener">${it.osm?T("Ver en OpenStreetMap"):T("Fuente oficial o noticia")}</a>`:""}</div>
    <div class="mine"><button data-done="${esc(it.id)}" aria-pressed="${S.done.includes(it.id)}">${S.done.includes(it.id)?"✓ "+T("Ya lo he hecho"):T("Marcar como hecho")}</button>${it.ll?`<button data-dia="${esc(it.id)}" aria-pressed="${enDia(it.id)}">${enDia(it.id)?"✓ "+T("En mi ruta"):"+ "+T("Añadir a mi ruta")}</button>${enDia(it.id)?`<button data-dlg="ruta" aria-haspopup="dialog">${T("Ver mi ruta ({n})",{n:DIA.ids.length})}</button>`:""}`:""}${calDay?`<label>${T("Día")} <input type="date" id="calday" value="${calDay}" min="${t0}"></label><button data-cal="${esc(it.id)}">${T("Añadir al calendario")}</button>`:""}</div>
-   <div class="rev"><span>${esc((f=>it.ruta?T("Comunidad de Madrid (CC BY 4.0), datos del {dia}",f):it.osm?T("© colaboradores de OpenStreetMap (ODbL), descargado el {dia}",f):it.ficha?T("Del listado municipal (CC BY 4.0), descargado el {dia}",f):T("Datos comprobados el {dia}",f))({dia:longDate(it.rev||META.updated)}))}${it.auto?" · "+T("se actualiza cada noche"):""}</span>${reportLink(it)?`<a href="${esc(reportLink(it))}" target="_blank" rel="noopener">${T("¿Algo no cuadra? Avisar de un error")}</a>`:""}</div>
+   <div class="rev"><span>${esc((f=>it.ruta?T("Comunidad de Madrid (CC BY 4.0), datos del {dia}",f):it.osm?T("© colaboradores de OpenStreetMap (ODbL), descargado el {dia}",f):it.ficha||it.auto==="madrid"?T("Origen de los datos: Ayuntamiento de Madrid (CC BY 4.0), descargado el {dia}",f):src&&!it.auto?T("Datos comprobados el {dia} en {web}",f):T("Datos comprobados el {dia}",f))({dia:longDate(it.rev||META.updated),web:dominio(src)}))}${it.auto?" · "+T("se actualiza cada noche"):""}</span>${reportLink(it)?`<a href="${esc(reportLink(it))}" target="_blank" rel="noopener">${T("¿Algo no cuadra? Avisar de un error")}</a>`:""}</div>
   </div>`;
   const sh=$("sheet");sh.hidden=false;$("page").inert=true;document.body.style.overflow="hidden";drawMini(it);
   if(!keep)P.scrollTop=0,P.querySelector(".x").focus();
