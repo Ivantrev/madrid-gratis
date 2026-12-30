@@ -76,6 +76,8 @@ Si las dejas vacías, el botón no aparece.
 ## Idiomas, bienvenida y accesibilidad
 
 - La app sale en español si el navegador está en español, catalán, gallego o euskera, y en inglés en los demás casos. Se cambia en Ajustes (la rueda de arriba). El inglés cubre menús y botones; los textos de cada plan siguen en español.
+- Los colores siguen al sol: de día, al atardecer (y al amanecer) y de noche. En Ajustes se puede dejar siempre claro u oscuro. Los tonos de cada cielo están en `index.html`, en `[data-cielo=…]`, y los dibujos por tipo de plan, en los `<symbol id="d-…">`.
+- **Para otra ciudad**, el nombre y las coordenadas están en `MG.ciudad` y la silueta en `id="silueta"`, todo en `index.html`. Los datos, las listas, los textos y las zonas siguen siendo de Madrid: habría que hacerlos aparte.
 - **Al añadir un texto nuevo** en `index.html`, escríbelo en español dentro de `T("…")` y pon su traducción en `idiomas/en.js`. Con números o nombres dentro: `T("Ver {n} planes",{n})`. Los textos fijos del HTML se traducen solos. `node scripts/textos.mjs` dice cuáles faltan; si falta alguno, la app lo enseña en español.
 - La bienvenida (tres pantallas, `const PASOS=`) sale solo la primera vez. Se puede volver a ver en Ajustes → «Cómo funciona la app».
 - En Ajustes hay tres tamaños de letra. Por eso los tamaños del CSS van en `rem`, no en `px`.
