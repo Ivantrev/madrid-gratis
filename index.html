@@ -269,6 +269,7 @@ footer .wrap{padding-top:22px;padding-bottom:calc(var(--tabs) + 24px)}
 .lado b{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1}
 .lado span{font-size:12px;font-weight:600;line-height:1.3}
 .card h3{font-size:1.25rem;line-height:1.1}
+.abre:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .card .abre>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ptop .x{margin-left:auto}.ptop .ic{right:auto;left:14px}
 .when{font-size:.8125rem;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -316,7 +317,7 @@ body[data-tab=mapa] main .wrap{padding-top:4px}
   .tabs [aria-current]{background:rgb(255 255 255/.1)}
   .hoy .dos{max-width:460px}
   body[data-tab=hoy] #tit{opacity:0} /* el nombre ya está en la barra lateral */
-  .sky{left:auto;right:22px;width:345px}
+  .sky{left:auto;right:22px;width:345px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent)}
   .hero .wrap{padding-bottom:62px}
   .mapbox{margin:0;border-width:1px;border-radius:14px}
   #pie .btn{max-width:460px}
