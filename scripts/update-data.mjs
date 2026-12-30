@@ -38,7 +38,7 @@ async function getJson(url, tries = 3) {
   let last;
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": "madrid-gratis-update/1.0", Accept: "application/json" } });
+      const r = await fetch(url, { headers: { "User-Agent": "madrid-gratis-update/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(60000) });
       if (!r.ok) throw new Error("HTTP " + r.status);
       return await r.json();
     } catch (e) { last = e; await new Promise(res => setTimeout(res, 2000 * (i + 1))); }
